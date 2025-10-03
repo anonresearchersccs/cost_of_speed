@@ -1,0 +1,5 @@
+# This file ensures the Data/ directory is tracked by git
+# Place your data files here:
+# - RailroadStationsSpain2017.shp (and related files)
+# - TN_Ferrocarril_1990-2017.xlsx
+
