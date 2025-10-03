@@ -1,0 +1,36 @@
+# SOTA Enhancement Modules Requirements
+# ==========================================
+# 
+# These packages are required for the publication-ready enhancement modules
+# in the src/ directory.
+#
+# Most dependencies are already included in the main notebook requirements.
+# This file documents the specific versions used for reproducibility.
+
+# Core scientific computing (already in main requirements)
+numpy>=1.21.0
+pandas>=1.3.0
+scipy>=1.7.0
+
+# Visualization (already in main requirements)
+matplotlib>=3.4.0
+seaborn>=0.11.0
+
+# Parallel processing (for sensitivity analysis)
+joblib>=1.0.0
+
+# Optional: For enhanced progress bars
+# tqdm>=4.62.0
+
+# Development and testing (optional)
+# pytest>=6.2.0
+# pytest-cov>=2.12.0
+# black>=21.0
+# flake8>=3.9.0
+
+# Note: The main notebook likely already has these installed.
+# This file is provided for documentation and reproducibility.
+# 
+# Install with:
+# pip install -r requirements_sota.txt
+
