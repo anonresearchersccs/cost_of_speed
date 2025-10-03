@@ -1,0 +1,95 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# IPython
+profile_default/
+ipython_config.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data files (large datasets - don't upload to GitHub)
+Data/*.shp
+Data/*.shx
+Data/*.dbf
+Data/*.prj
+Data/*.sbn
+Data/*.sbx
+Data/*.xlsx
+Data/*.xls
+Data/*.csv
+Data/*.geojson
+Data/*.gpkg
+
+# Keep directory structure but ignore contents
+Data/*
+!Data/.gitkeep
+!Data/README.md
+
+# Output files (generated results - don't upload)
+Output/*
+!Output/.gitkeep
+!Output/README.md
+
+# Large data files
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*_BACKUP_*.ipynb
+
+# Specific backups we don't need on GitHub
+Cost_of_Speed-2_BACKUP_BEFORE_TRANSLATION.ipynb
+
+# LaTeX temporary files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
