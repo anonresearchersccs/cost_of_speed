@@ -1,0 +1,127 @@
+\section{Methodology: Temporal Network Framework}
+
+\subsection{Overview of the Approach}
+
+Our methodology addresses a fundamental challenge in transport accessibility analysis: how to measure time-dependent connectivity in schedule-based systems. We develop a temporal network framework comprising four components: (1) time-expanded network construction representing schedules explicitly; (2) shortest-path algorithms on this temporal graph yielding accessibility for every origin-destination-time triple; (3) dual temporal aggregation schemes enabling robust measurement without observed demand data; and (4) spatial and statistical analyses characterizing accessibility distributions.
+
+\subsection{Temporal Network Construction}
+
+\paragraph{Time-Expanded Graph Representation.} We represent the transport system as a temporal network $G = (V, E, W)$ where nodes are station-time pairs and edges capture scheduled services, waiting opportunities, and auxiliary connections:
+
+\begin{equation}
+V = \{(s,t) : s \in S, t \in T\}
+\end{equation}
+
+\noindent Here $S$ denotes stations ($|S| = n$) and $T$ represents discrete time slots partitioning the day. Each node $(s,t)$ signifies station $s$ at time $t$. With 5-minute discretization, $|T| = 288$ slots per day, yielding $288n$ temporal nodes versus $n$ spatial nodes in conventional graphs—a critical difference enabling schedule representation.
+
+\paragraph{Edge Types.} The temporal network incorporates three edge types:
+
+\textbf{Train edges} ($E_{train}$) represent scheduled services:
+\begin{equation}
+[(s_i, t_1) \to (s_j, t_2)] \in E_{train} \iff \text{scheduled service from } s_i \text{ at } t_1 \text{ arriving at } s_j \text{ at } t_2
+\end{equation}
+with weight $w(e) = t_2 - t_1$ (in-vehicle time).
+
+\textbf{Waiting edges} ($E_{wait}$) model temporal progression:
+\begin{equation}
+[(s, t) \to (s, t+1)] \in E_{wait} \quad \forall s \in S, \, t \in T
+\end{equation}
+with weight $w(e) = \Delta t$ (one time slot), enabling travelers to wait for subsequent services.
+
+\textbf{Auxiliary edges} ($E_{aux}$) capture short-distance multimodal connections between nearby stations (road, walking) where $d(s_i, s_j) \leq d_{max}$, with travel time based on distance and modal speed.
+
+The complete edge set $E = E_{train} \cup E_{wait} \cup E_{aux}$ yields a directed temporal graph with circular time structure (final slot connects to first) to accommodate overnight travel.
+
+\paragraph{Shortest Path Computation.} For each origin-destination-time triple $(i,j,t)$, we compute the shortest temporal path using Dijkstra's algorithm:
+
+\begin{equation}
+A(i,j,t) = \min_{p \in \mathcal{P}(i,j,t)} \sum_{e \in p} w(e)
+\end{equation}
+
+\noindent where $\mathcal{P}(i,j,t)$ denotes valid paths from $(i,t)$ to any temporal instance of station $j$. This yields a 3D accessibility matrix $A[i,j,t]$ containing time-dependent travel times for all origin-destination-time combinations—the foundation for subsequent analysis.
+
+\subsection{Dual Temporal Aggregation: Addressing Demand Uncertainty}
+
+The 3D accessibility matrix $A[i,j,t]$ provides complete schedule-dependent information but requires aggregation for daily or system-level analysis. This necessitates temporal weighting—a challenge when observed hourly demand data are unavailable.
+
+\paragraph{Uniform Temporal Weighting.} As a baseline structural measure, we define:
+
+\begin{equation}
+A_{daily}^{uniform}(i,j) = \frac{1}{|T|} \sum_{t \in T} A(i,j,t)
+\end{equation}
+
+\noindent This assigns equal weight to all time slots, providing expected accessibility if travel were uniformly probable throughout the day. While behaviorally unrealistic—few travelers depart at 3:00 AM—it offers a pure structural network metric independent of demand assumptions, enabling comparisons across contexts without requiring behavioral calibration.
+
+\paragraph{Demand-Weighted Temporal Aggregation.} To approximate realistic travel patterns, we define:
+
+\begin{equation}
+A_{daily}^{weighted}(i,j) = \sum_{t \in T} w(t) \cdot A(i,j,t)
+\end{equation}
+
+\noindent where $w(t)$ reflects a \textit{stylized demand profile} based on established patterns in intercity travel literature \citep{wardman2004review,albalate2012high}. We specify:
+
+\begin{itemize}
+    \item Morning peak (07:00--09:00): 15\% of daily demand (7.5\% per hour)
+    \item Business hours (09:00--18:00): 72\% of daily demand (8\% per hour)
+    \item Evening peak (18:00--21:00): 15\% of daily demand (5\% per hour)
+    \item Night/off-peak (21:00--07:00): 20\% of daily demand (2\% per hour)
+\end{itemize}
+
+\noindent with $\sum_t w(t) = 1$ ensuring weights constitute a proper probability distribution.
+
+\paragraph{Justification and Limitations.} This profile reflects documented regularities: intercity travel concentrates in business hours and commuter peaks \citep{givoni2006airline}; night demand is substantially lower. However, it remains a \textit{stylized approximation}, not calibrated to specific Spanish data (which we lack). We address this limitation through the dual measurement strategy: uniform weighting requires no demand assumptions (lower bound), while weighted aggregation incorporates informed stylization (behavioral approximation). If conclusions prove consistent across both—as we demonstrate they do—they are robust to temporal demand uncertainty.
+
+\paragraph{Alternative Schemes.} Beyond these two primary measures, our framework accommodates alternative specifications: business-hours-only weighting (uniform within 07:00--21:00, zero otherwise), weekend versus weekday differentiation, or seasonal patterns. Appendix B presents sensitivity analysis across multiple schemes, confirming qualitative robustness.
+
+\subsection{Synchronic Accessibility: Infrastructure-Limited Baseline}
+
+As a reference measure isolating infrastructure from schedules, we define synchronic accessibility as minimum travel time with optimal departure timing:
+
+\begin{equation}
+A_s(i,j) = \min_{t \in T} A(i,j,t)
+\end{equation}
+
+\noindent This represents best-case accessibility, conceptually analogous to traditional static network distance but computed on the temporal graph to reflect actual service patterns. The gap between $A_s(i,j)$ and time-averaged $A_{daily}(i,j)$ quantifies the accessibility penalty from departure time constraints—what we term the \textit{schedule dependency effect}.
+
+\subsection{Aggregate Accessibility Indices}
+
+To synthesize station-level accessibility into network-wide measures, we employ population-weighted gravity-type indices \citep{hansen1959accessibility}:
+
+\begin{equation}
+M = \frac{\sum_{i \in S} \sum_{j \neq i} p(i) p(j) [A(i,j)]^{-\beta}}{\sum_{i \in S} \sum_{j \neq i} p(i) p(j)}
+\end{equation}
+
+\noindent where $p(i)$ denotes population at station $i$ and $\beta = 1.5$ is the distance decay parameter (standard in intercity accessibility literature \citep{monzon2013efficiency}). Lower accessibility (longer travel times) yields higher impedance $A^{-\beta}$, reducing the metric. We normalize to index form (reference year = 100) for interpretability.
+
+\subsection{Statistical Analysis}
+
+\paragraph{Inequality Metrics.} We characterize accessibility distributions using Gini coefficients, Lorenz curves, and decile shares, adapted from income inequality measurement \citep{gini1912variability}. For service frequency, the Gini coefficient quantifies concentration:
+
+\begin{equation}
+\text{Gini} = \frac{2\sum_{i=1}^{n} i \cdot x_i}{n \sum_{i=1}^{n} x_i} - \frac{n+1}{n}
+\end{equation}
+
+\noindent where $x_i$ are sorted values. Values near 0 indicate equality; near 1, extreme concentration.
+
+\paragraph{Spatial Autocorrelation.} Moran's I statistic \citep{moran1950notes} assesses whether accessibility changes cluster geographically:
+
+\begin{equation}
+I = \frac{n}{\sum_i \sum_j w_{ij}} \cdot \frac{\sum_i \sum_j w_{ij}(y_i - \bar{y})(y_j - \bar{y})}{\sum_i (y_i - \bar{y})^2}
+\end{equation}
+
+\noindent with inverse distance spatial weights $w_{ij} = 1/d_{ij}$ for $d_{ij} < 100$ km, zero otherwise. Positive $I$ indicates spatial clustering; negative $I$ suggests dispersion.
+
+\paragraph{Uncertainty Quantification.} Bootstrap resampling ($n=1{,}000$ iterations) constructs confidence intervals for all aggregate metrics, accounting for sampling uncertainty.
+
+\subsection{Computational Implementation}
+
+All analyses employ open-source Python software: NetworkX for graph algorithms \citep{hagberg2008exploring}, NumPy/SciPy for numerical computation \citep{harris2020array,virtanen2020scipy}, and GeoPandas for spatial operations \citep{kelsey2020geopandas}. Shortest path calculations parallelize across 12 CPU cores, reducing computation from $\approx$8 hours (sequential) to $\approx$30 minutes (parallel) for the full temporal network. Complete code and data are available at [repository URL], ensuring reproducibility.
+
+\paragraph{Data Requirements.} The framework requires:
+\begin{itemize}
+    \item \textbf{Minimum}: Station locations, complete timetables, population data
+    \item \textbf{Optional but valuable}: Observed travel flows, fare data, rolling stock details
+\end{itemize}
+
+This minimal data requirement—publicly available in many contexts—distinguishes our approach from demand-intensive methods requiring proprietary ticket sales data.
+

@@ -1,0 +1,70 @@
+\section{Data Sources and Reproducibility}
+\label{app:data}
+
+\subsection{Railway Schedule Data}
+
+Complete timetable data for Spain's railway network (1990 and 2017) were obtained through Freedom of Information requests to RENFE (Red Nacional de los Ferrocarriles Españoles) under Spain's Transparency Law (Ley 19/2013). Data include:
+
+\begin{itemize}
+    \item Complete daily schedules for all passenger services
+    \item Station codes and names for all stops
+    \item Service types (AVE/high-speed, conventional, regional, commuter)
+    \item Departure and arrival times for each station pair
+\end{itemize}
+
+\paragraph{Data Quality and Validation.} Raw 1990 data (scanned PDF format, requiring OCR) contained 18,123 records; 2017 data (Excel from operational database) contained 20,671 records. Multi-stage validation removed duplicates, temporal inconsistencies, and invalid station codes, yielding 11,973 (1990) and 20,371 (2017) validated services. Validation rate: 66.1\% (1990), 98.6\% (2017), with higher 2017 retention reflecting superior digital data quality.
+
+\subsection{Station Location and Population Data}
+
+\paragraph{Geographic Data.} Station coordinates from Instituto Geográfico Nacional (IGN) as ESRI shapefiles (EPSG:4326 coordinate system). Great-circle distances calculated via Haversine formula with Earth radius $r = 6{,}371$ km, providing accuracy $<$0.5\% for distances $<$1{,}000 km.
+
+\paragraph{Population Data.} Municipal population from Instituto Nacional de Estadística (INE): 1991 census (nearest to 1990) and 2017 population register (Padrón Municipal). Spatial join operations linked stations to municipalities; multi-station municipalities divided population equally among stations.
+
+Final dataset: 1,199 stations with populations ranging from 847 to 3,223,334 (median: 28,412; mean: 39,147; total: 46.92 million).
+
+\subsection{Data Availability and Replication}
+
+\paragraph{Publicly Available.} The following data are included in the replication repository:
+\begin{itemize}
+    \item Processed station locations (shapefile)
+    \item Population-linked station data (CSV)
+    \item Distance matrices (NumPy binary format)
+    \item Aggregated schedule summaries (CSV)
+\end{itemize}
+
+\paragraph{Restricted Access.} Raw RENFE timetables are subject to data ownership restrictions and not publicly redistributed. However:
+\begin{itemize}
+    \item Aggregated summaries (station-pair frequencies, mean times) are provided
+    \item Instructions for FOIA requests to RENFE are documented
+    \item The corresponding author facilitates data access for replication purposes under research collaboration agreements
+\end{itemize}
+
+\paragraph{Replication Package.} Complete materials available at [GitHub repository URL] and archived at Zenodo [DOI]. Includes:
+\begin{itemize}
+    \item Complete Python code (Jupyter notebook + modules)
+    \item Processed data files
+    \item Computational environment specifications (conda YAML)
+    \item Detailed documentation and quick-start guide
+\end{itemize}
+
+\paragraph{Reproducibility.} Analysis is fully deterministic (fixed random seeds for all stochastic procedures). Expected execution time: 20--30 minutes on standard laptop (12 cores, 16 GB RAM). Outputs match published results within numerical tolerance ($<$0.1\%).
+
+\subsection{Software Dependencies}
+
+All analysis performed using free and open-source software:
+
+\begin{itemize}
+    \item Python 3.9.16
+    \item Core packages: NumPy 1.24.3, Pandas 2.0.3, SciPy 1.11.1
+    \item Network analysis: NetworkX 3.1
+    \item Spatial analysis: GeoPandas 0.13.2
+    \item Visualization: Matplotlib 3.7.2, Seaborn 0.12.2
+    \item Statistical analysis: statsmodels 0.14.0
+\end{itemize}
+
+Complete environment specification in repository's `environment.yml` enables one-command setup: `conda env create -f environment.yml`.
+
+\subsection{Ethical Considerations and Data Governance}
+
+This research involves no human subjects and requires no ethical approval. Data sources are either publicly available (geographic, population) or obtained through legal transparency mechanisms (timetables). We respect RENFE's data ownership by providing aggregated summaries rather than raw timetables, sufficient for methodological replication while protecting proprietary information.
+

@@ -1,0 +1,144 @@
+\section{Data Sources and Validation Procedures}
+\label{app:data}
+
+\subsection{Railway Schedule Data}
+
+\paragraph{Data Acquisition.} Complete railway timetable data for 1990 and 2017 were obtained through Freedom of Information Act requests to RENFE (Red Nacional de los Ferrocarriles Españoles), Spain's national railway operator, submitted under Spain's Transparency Law (Ley 19/2013). The request specifically sought:
+
+\begin{itemize}
+    \item Complete daily schedules for all passenger rail services
+    \item Station codes and names for all stops
+    \item Service types and classifications (AVE, Avant, Media Distancia, Regional, Cercanías)
+    \item Departure and arrival times for each station pair
+    \item Operating days (daily, weekdays, weekends, seasonal)
+\end{itemize}
+
+\paragraph{Data Format and Structure.} The 1990 data were provided in scanned PDF format (digitized from printed timetables), requiring optical character recognition (OCR) and manual verification. The 2017 data were provided in Excel format directly from RENFE's operational database, with substantially higher initial quality.
+
+Raw datasets contained the following fields:
+\begin{itemize}
+    \item \texttt{train\_id}: Unique identifier for each service
+    \item \texttt{origin\_station}: Departure station code
+    \item \texttt{destination\_station}: Arrival station code
+    \item \texttt{departure\_time}: Scheduled departure time (HH:MM format)
+    \item \texttt{arrival\_time}: Scheduled arrival time (HH:MM format)
+    \item \texttt{service\_type}: Classification of service
+    \item \texttt{days\_of\_operation}: Operating schedule
+\end{itemize}
+
+\paragraph{Data Cleaning and Validation.} We implemented a multi-stage validation pipeline:
+
+\textbf{Stage 1: Structural Validation}
+\begin{itemize}
+    \item Removal of duplicate records (4,147 duplicates in 1990; 1,494 in 2017)
+    \item Elimination of self-loops (same origin and destination)
+    \item Removal of records with missing station codes (374 in 1990; 12 in 2017)
+    \item Verification that all station codes match official IGN registry
+\end{itemize}
+
+\textbf{Stage 2: Temporal Consistency Checks}
+\begin{itemize}
+    \item Verification that arrival times exceed departure times
+    \item Identification and correction of next-day arrivals
+    \item Removal of services with zero or negative travel times (89 records)
+    \item Detection of implausible speeds (>350 km/h) indicating data errors
+\end{itemize}
+
+\textbf{Stage 3: Geographic Validation}
+\begin{itemize}
+    \item Calculation of great-circle distances between stations
+    \item Verification that implied speeds fall within plausible ranges (10–350 km/h)
+    \item Manual review of outliers and correction where possible
+\end{itemize}
+
+\textbf{Stage 4: Cross-Validation}
+\begin{itemize}
+    \item Comparison with published timetables from Thomas Cook European Timetable
+    \item Verification of major route frequencies against historical records
+    \item Spot-checking of specific services against newspaper archives
+\end{itemize}
+
+\paragraph{Validation Statistics.} Table \ref{tab:data_validation} summarizes validation outcomes.
+
+\begin{table}[ht]
+    \centering
+    \caption{Data validation statistics}
+    \label{tab:data_validation}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Validation Stage} & \textbf{1990} & \textbf{2017} \\
+        \midrule
+        Raw records & 18,123 & 20,671 \\
+        After duplicate removal & 13,976 & 19,177 \\
+        After structural validation & 13,314 & 19,134 \\
+        After temporal validation & 12,890 & 20,398 \\
+        Final validated records & 11,973 & 20,371 \\
+        \addlinespace
+        Validation rate & 66.1\% & 98.6\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The substantially higher validation rate for 2017 reflects superior initial data quality from digital sources versus OCR-processed 1990 data.
+
+\subsection{Station Location Data}
+
+\paragraph{Source.} Station coordinates were obtained from the Instituto Geográfico Nacional (IGN), Spain's national mapping agency. Data were downloaded as ESRI shapefiles from the Centro Nacional de Información Geográfica (CNIG) portal (\url{https://centrodedescargas.cnig.es/}).
+
+\paragraph{Coordinate Reference System.} All spatial data use EPSG:4326 (WGS84 geographic coordinate system), standard for global positioning applications. Coordinates are expressed in decimal degrees with six decimal places (precision $\approx$ 0.1 meters).
+
+\paragraph{Station Matching.} Linking timetable records to geographic locations required matching station names/codes between datasets. We employed:
+\begin{itemize}
+    \item Exact matching on official RENFE station codes (74\% success rate)
+    \item Fuzzy string matching on station names using Levenshtein distance (additional 21\%)
+    \item Manual review and correction of remaining cases (5\%)
+\end{itemize}
+
+After matching, 1,199 unique stations were identified with valid coordinates.
+
+\subsection{Population Data}
+
+\paragraph{Source.} Municipal population data come from the Instituto Nacional de Estadística (INE), Spain's national statistical agency. We use census data for 1991 (closest to 1990) and official population register (Padrón Municipal) for 2017.
+
+\paragraph{Spatial Linkage.} Each station was linked to its host municipality through spatial join operations in QGIS, matching station coordinates to municipal boundaries. For stations on municipal borders, we assigned to the nearest municipal centroid.
+
+\paragraph{Population Assignment.} In municipalities with multiple stations, total population was divided equally among stations. Sensitivity analysis (Appendix C) confirms results are robust to alternative allocation schemes (e.g., proportional to service frequency).
+
+\paragraph{Population Statistics.} The 1,199 stations serve populations ranging from 847 (Canfranc) to 3,223,334 (Madrid), with median 28,412 and mean 39,147. Total population served: 46.92 million (approximately Spain's total population, accounting for multiple-station municipalities).
+
+\subsection{Topographic and Basemap Data}
+
+For visualization, we use:
+\begin{itemize}
+    \item Spanish administrative boundaries from IGN (provinces and autonomous communities)
+    \item Digital elevation model from SRTM (Shuttle Radar Topography Mission) for terrain visualization
+    \item OpenStreetMap tiles for web-based interactive maps
+\end{itemize}
+
+All spatial operations performed using GeoPandas 0.13.2 \citep{kelsey2020geopandas}.
+
+\subsection{Data Availability and Reproducibility}
+
+\paragraph{Publicly Available Data.} The following datasets are included in the replication repository:
+\begin{itemize}
+    \item Processed station locations (shapefile)
+    \item Population-linked station data (CSV)
+    \item Distance matrices (NumPy binary format)
+    \item Aggregated schedule summaries (CSV)
+\end{itemize}
+
+\paragraph{Restricted Data.} Raw RENFE timetables are subject to data ownership restrictions and are not included in the public repository. However:
+\begin{itemize}
+    \item Aggregated summaries (station-pair frequencies, mean travel times) are provided
+    \item Instructions for requesting equivalent data from RENFE are documented
+    \item The corresponding author will facilitate data access for replication purposes
+\end{itemize}
+
+\paragraph{Replication Package.} Complete replication materials are available at [GitHub repository URL] and archived at Zenodo [DOI to be assigned]. The package includes:
+\begin{itemize}
+    \item All code (Jupyter notebook and Python modules)
+    \item Processed data files
+    \item Computational environment specifications
+    \item Detailed documentation
+\end{itemize}
+

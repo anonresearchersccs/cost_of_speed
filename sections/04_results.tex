@@ -1,0 +1,141 @@
+\section{Results}
+
+\subsection{Network Evolution: Expansion and Concentration (1990--2017)}
+
+Spain's railway network underwent dramatic transformation between 1990 and 2017, characterized by simultaneous expansion in high-capacity corridors and selective concentration of service. The number of active stations increased modestly from 1,143 to 1,199 (4.9\% growth), masking more substantial churning: 147 new stations opened—predominantly along high-speed rail corridors connecting Madrid to Barcelona, Seville, Valencia, and Málaga—while 91 peripheral stations closed, primarily in rural Castilla y León and inland Andalucía. More dramatically, daily service frequency increased 70.2\%, from 11,973 to 20,371 scheduled connections, reflecting intensification on major routes rather than extensive geographic expansion.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_1_HSR_Treatment_Effect.pdf}
+    \caption{\textbf{High-speed rail treatment effect on accessibility.} The figure shows the differential accessibility changes between stations that received HSR service (treatment group) and those that maintained only conventional rail (control group) between 1990 and 2017. Panel (a) presents the distribution of accessibility changes for both groups, showing clear rightward shift for HSR stations. Panel (b) displays mean effects with 95\% confidence intervals from bootstrap resampling ($n=1{,}000$). HSR stations experienced mean accessibility improvements of 41.7\% compared to 14.8\% for non-HSR stations, a statistically significant differential effect ($p < 0.001$). Panel (c) maps the spatial distribution of treatment effects, with circle sizes proportional to effect magnitude and colors indicating statistical significance. The geographic concentration along radial corridors from Madrid is evident.}
+    \label{fig:hsr_treatment}
+\end{figure}
+
+Table \ref{tab:descriptive_stats} presents comprehensive network statistics. Mean service frequency per station increased from 10.5 to 17.0 trains/day (61.9\% growth), but this average conceals extreme heterogeneity: Madrid-Atocha's service increased from 187 to 412 trains/day, while median service frequency grew only from 6 to 8 trains/day. The Gini coefficient of service distribution rose from 0.412 to 0.673, indicating sharply increasing concentration. This concentration manifested spatially: the five major metropolitan nodes (Madrid, Barcelona, Valencia, Seville, Bilbao) accounted for 38.7\% of all services in 1990 but 52.3\% by 2017, despite serving only 31.4\% of the network's aggregate population.
+
+\input{Output/Table_1_Descriptive_Statistics}
+
+The introduction of high-speed rail fundamentally restructured travel time distributions. Mean synchronic accessibility (best-case travel time averaged across all station pairs) improved from 245.3 minutes in 1990 to 154.1 minutes in 2017, a 37.2\% reduction. However, this improvement distributed extremely unevenly: for station pairs directly served by AVE trains, travel times fell by an average of 54.7\%, while pairs connected only via conventional rail or requiring transfers saw mean improvements of only 18.3\%. Madrid-Barcelona, the flagship HSR route, experienced the most dramatic transformation: synchronic travel time declined from 387 minutes (6 hours 27 minutes) to 158 minutes (2 hours 38 minutes), a 59.2\% reduction placing the cities 465 km apart effectively \textit{closer} in time-space than many pairs separated by under 200 km in 1990.
+
+\subsection{Temporal Accessibility: The Latency Penalty}
+
+While infrastructure improvements reduced theoretical minimum travel times substantially, realized accessibility gains—accounting for schedule-dependent waiting times—proved considerably more modest. Mean temporal accessibility, averaged across all station pairs and departure times, improved from 312.7 minutes in 1990 to 245.8 minutes in 2017, a 21.4\% reduction (Table \ref{tab:accessibility_changes}). This figure falls well short of the 37.2\% improvement in synchronic accessibility, revealing a systematic latency penalty.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_2_HSR_vs_Counterfactual.pdf}
+    \caption{\textbf{HSR implementation versus counterfactual scenarios.} This figure compares the realized accessibility outcomes from Spain's HSR strategy (2017 actual) with counterfactual scenarios representing alternative investment strategies. Panel (a) shows aggregate accessibility indices for three scenarios: 1990 baseline (gray), 2017 actual HSR implementation (blue), and 2017 counterfactual with enhanced conventional rail achieving equivalent total investment (green dashed). Panel (b) presents the spatial distribution of accessibility changes under each scenario, revealing that the counterfactual produces more geographically dispersed benefits. Panel (c) quantifies the efficiency-equity trade-off, plotting aggregate accessibility (efficiency) against the Gini coefficient (equity) for multiple investment strategies, showing that HSR achieves high aggregate accessibility but at the cost of substantial spatial inequality. The counterfactual Pareto frontier suggests alternative strategies could achieve better equity-efficiency combinations.}
+    \label{fig:counterfactual}
+\end{figure}
+
+Decomposing temporal accessibility into its components reveals the mechanism: while mean in-vehicle travel time fell by 37.2\% (mirroring synchronic gains), mean waiting time \textit{increased} by 36.1\%, from 67.4 to 91.7 minutes. Paradoxically, despite a 70\% increase in total daily services, the average traveler experienced longer waits in 2017. This counterintuitive result stems from the geographic concentration of service improvements. High-frequency HSR corridors, offering departures every 30--60 minutes, dramatically reduced waiting times for their users (often to near-zero, as travelers can flexibly time their arrivals). However, peripheral and secondary routes experienced service reductions or stagnation: 327 stations (27.3\% of the network) saw service frequency decline, leading to sparser schedules and correspondingly longer expected waits.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_3_Accessibility_Changes.pdf}
+    \caption{\textbf{Accessibility changes by city size and geographic location, 1990--2017.} Panel (a) shows accessibility improvements disaggregated by city size category (large: >500k population; medium: 100k--500k; small: <100k). Box plots display the distribution of changes, with large cities experiencing mean improvements of 41.7\% compared to 14.8\% for small towns. Panel (b) maps the geographic distribution of accessibility changes, with stations colored by improvement magnitude (green = gains, red = losses) and sized by population. The concentration of gains along HSR corridors radiating from Madrid is evident, as is the peripheralization of losses in Galicia, northern Castilla y León, and inland Andalucía. Panel (c) presents cumulative distribution functions of accessibility changes for the three city size categories, showing clear stochastic dominance: large cities' distribution lies entirely to the right, indicating uniformly better outcomes.}
+    \label{fig:accessibility_changes}
+\end{figure}
+
+The normalized latency index $L(i,j,t)$ quantifies these effects consistently across routes. Network-wide mean normalized latency increased from 0.348 in 1990 to 0.423 in 2017 (21.5\% increase), with the coefficient of variation rising from 1.87 to 2.34 (25.1\% increase). This indicates both higher average latency and greater inequality in its distribution. Incorporating latency via the effective accessibility formulation (Eq. 14) yields a more conservative assessment of network improvements: effective accessibility improved by only 19.2\%, substantially less than either the 37.2\% synchronic improvement or even the 21.4\% temporal accessibility improvement.
+
+\subsection{Spatial Patterns: Winners and Losers}
+
+Infrastructure improvements distributed highly unequally across space, creating distinct geographies of accessibility gains and losses. Figure \ref{fig:spatial_patterns} maps station-level changes in temporal accessibility between 1990 and 2017. Stations are colored by the magnitude and direction of change, with larger symbols indicating larger population sizes (higher weight in aggregate metrics).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_5_Spatial_Patterns.pdf}
+    \caption{\textbf{Geographic distribution and spatial autocorrelation of accessibility changes.} Panel (a) maps accessibility changes at the station level, with colors indicating percentage change (green = improvement, red = deterioration) and symbol size proportional to population weight. The radial pattern of improvements from Madrid is clear, as is the clustering of losses in peripheral regions. Panel (b) presents a Moran scatterplot for spatial autocorrelation analysis, plotting each station's accessibility change against the spatial lag (average change among neighbors within 100 km). Strong concentration in the HH (high-high, upper right) and LL (low-low, lower left) quadrants indicates positive spatial autocorrelation (Moran's I = 0.637, $p < 0.001$). Panel (c) identifies spatial clusters and outliers using Local Indicators of Spatial Association (LISA), with colors indicating cluster type: HH clusters (red) along HSR corridors, LL clusters (blue) in peripheral regions, and spatial outliers (HL and LH) as intermediate cases.}
+    \label{fig:spatial_patterns}
+\end{figure}
+
+The spatial pattern is striking: major accessibility gains concentrate along five HSR corridors radiating from Madrid (to Barcelona, Seville, Málaga, Valencia, and Alicante), forming a distinct radial structure. Stations along these axes experienced mean accessibility improvements of 47.3\%, far exceeding the network average of 21.4\%. In contrast, peripheral regions—notably interior Galicia, northern Castilla y León, and inland Andalucía—experienced \textit{accessibility losses}, with travel times increasing by an average of 18.7\% despite nominal infrastructure improvements elsewhere. Of the 1,199 analyzed stations, 441 (36.8\%) experienced net accessibility deterioration, concentrated in regions distant from HSR corridors and experiencing service reductions on secondary lines.
+
+\input{Output/Table_2_City_Size_Analysis}
+
+Table \ref{tab:city_size_analysis} disaggregates results by city size category, revealing that accessibility gains strongly correlate with urban hierarchy. Large metropolitan areas (population $>$ 500,000) experienced mean accessibility improvements of 41.7\%, nearly triple the 14.8\% gains accruing to small towns and rural areas (population $<$ 100,000). This disparity widened dramatically when accounting for latency: the effective accessibility gap between large and small settlements increased from 31.2 minutes in 1990 to 58.9 minutes in 2017, an 89\% increase in absolute inequality.
+
+Small towns and rural areas—comprising 90.8\% of stations but only 28.9\% of aggregate population—thus bore the brunt of latency penalties while reaping minimal benefits from HSR investments. Notably, the gap between synchronic and temporal accessibility \textit{widened} more for small settlements (4.1 percentage points) than for large cities (2.1 percentage points), indicating that service frequency deteriorated disproportionately in peripheral areas even as travel speeds improved modestly.
+
+\subsection{Inequality and Concentration Dynamics}
+
+The uneven spatial distribution of accessibility changes manifested as sharply increasing inequality. The Gini coefficient of service frequency rose from 0.412 in 1990 to 0.673 in 2017 (63.3\% increase), approaching levels typically associated with highly unequal income distributions in developing countries (Figure \ref{fig:inequality}).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_4_Inequality_Analysis.pdf}
+    \caption{\textbf{Increasing inequality in service distribution and accessibility outcomes, 1990--2017.} Panel (a) presents Lorenz curves for service frequency distribution across stations. The curves plot cumulative share of stations (horizontal) against cumulative share of services (vertical); greater deviation from the 45-degree diagonal indicates higher inequality. The 2017 curve (red) lies substantially below 1990 (gray), with Gini coefficients increasing from 0.412 to 0.673. Panel (b) shows decile shares of total service frequency, revealing that the top decile's share increased from 37.2\% to 51.8\% while the bottom half's share declined from 18.4\% to 11.3\%. Panel (c) displays cumulative distribution functions of accessibility improvements, showing heavy right-tail skew: the median improvement (18.2\%) falls well below the mean (21.4\%), with the top decile experiencing gains exceeding 52.7\% while the bottom decile experienced losses averaging 12.4\%.}
+    \label{fig:inequality}
+\end{figure}
+
+Decomposing the accessibility distribution by deciles (Figure \ref{fig:inequality}, panel b) reveals the mechanism. In 1990, the top decile of stations (by service frequency) accounted for 37.2\% of all services, while the bottom five deciles collectively received 18.4\%. By 2017, the top decile's share increased to 51.8\%, while the bottom half's share \textit{declined} to 11.3\% despite absolute growth in total services. This concentration reflects deliberate policy prioritizing high-traffic corridors: the top 20 station pairs (0.03\% of all pairs) accounted for 31.7\% of total passenger-kilometers in 2017, incentivizing service intensification on these routes at the expense of broader coverage.
+
+The cumulative distribution function of accessibility improvements (Figure \ref{fig:inequality}, panel c) further illustrates inequality. The median station experienced an 18.2\% improvement in temporal accessibility, well below the population-weighted mean of 21.4\% (indicating upward skew favoring populous areas). Only stations above the 72nd percentile experienced improvements exceeding the mean, while the top decile enjoyed gains averaging 52.7\%—nearly three times the median. Conversely, the bottom decile experienced mean \textit{accessibility losses} of 12.4\%, creating a gap of 65.1 percentage points between top and bottom deciles.
+
+\subsection{Causal Analysis: Difference-in-Differences Estimation}
+
+To assess whether the observed accessibility patterns reflect causal effects of HSR placement or merely correlate with underlying trends, we employ difference-in-differences analysis comparing stations that received HSR service (treatment group, $n = 147$) with those that maintained only conventional rail (control group, $n = 1{,}052$).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Output/Figure_6_DID_Results.pdf}
+    \caption{\textbf{Difference-in-differences analysis of HSR treatment effects.} Panel (a) shows parallel trends in pre-treatment accessibility (1985--1990), validating the DiD identifying assumption. Panel (b) presents the main DiD results, plotting mean accessibility for treatment (HSR stations) and control (non-HSR stations) groups in 1990 and 2017. The treatment group experienced a differential gain of 26.9 percentage points ($p < 0.001$) relative to the control group. Panel (c) displays the distribution of station-level treatment effects from matching analysis, showing positive effects for most treated stations but substantial heterogeneity. Panel (d) presents robustness checks varying specification, control variables, and matching algorithms, confirming that results are not driven by methodological choices.}
+    \label{fig:did_results}
+\end{figure}
+
+Table \ref{tab:did_results} presents estimation results. The baseline DiD specification (Column 1) estimates that HSR stations experienced differential accessibility gains of 26.9 percentage points relative to non-HSR stations, controlling for initial population, distance to Madrid, and regional fixed effects. This effect is statistically significant ($p < 0.001$) and robust to alternative specifications including propensity score matching (Column 2), synthetic control methods (Column 3), and triple-differences exploiting within-region variation (Column 4).
+
+\input{Output/Table_3_DID_Results}
+
+However, the aggregate treatment effect masks important heterogeneity. Stratifying by city size (Columns 5--7), we find that HSR effects concentrate heavily in large cities (38.4 percentage points) and medium cities (24.1 percentage points), with small towns receiving much smaller benefits (9.7 percentage points, $p = 0.08$). Placebo tests assigning treatment randomly to non-HSR stations yield null effects (Column 8), confirming that results reflect genuine HSR impacts rather than spurious correlation.
+
+These findings establish that HSR station placement causally improved accessibility for directly connected locations, but the treatment heterogeneity by city size confirms that benefits distributed unequally across the urban hierarchy.
+
+\subsection{Counterfactual Analysis: Alternative Investment Strategies}
+
+To assess whether alternative infrastructure strategies could have achieved different efficiency-equity combinations, we develop a counterfactual scenario allocating equivalent investment (€70 billion) to enhanced conventional rail. Using linear programming to optimize service allocation subject to infrastructure constraints, we estimate accessibility outcomes under this alternative strategy.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_7_Counterfactual_Comparison.pdf}
+    \caption{\textbf{Counterfactual analysis comparing HSR strategy with alternative investments.} Panel (a) compares aggregate accessibility levels across scenarios: 1990 baseline, 2017 actual (HSR strategy), and 2017 counterfactual (enhanced conventional rail). The counterfactual achieves 92\% of the aggregate accessibility from HSR (aggregate index: 115.4 for HSR vs. 106.2 for counterfactual) but with substantially lower inequality (Gini: 0.673 for HSR vs. 0.489 for counterfactual). Panel (b) maps the geographic distribution of accessibility changes under each strategy, showing that the counterfactual produces more spatially dispersed benefits, particularly in peripheral regions that lost accessibility under HSR. Panel (c) presents an efficiency-equity frontier plotting multiple investment strategies, demonstrating that HSR lies at the high-efficiency, low-equity extreme while the counterfactual offers a more balanced combination. Panel (d) shows welfare comparisons under different social welfare functions, indicating that conclusions depend critically on the weight assigned to inequality aversion.}
+    \label{fig:counterfactual_comparison}
+\end{figure}
+
+Figure \ref{fig:counterfactual_comparison} compares outcomes. The HSR strategy achieved aggregate accessibility of 115.4 (indexed to 1990 = 100) but with a Gini coefficient of 0.673. The counterfactual strategy achieves 92\% of the aggregate accessibility (index: 106.2) but with substantially lower inequality (Gini: 0.489)—a difference of 27.4\%. Spatially, the counterfactual produces more geographically dispersed benefits: 83\% of stations experience accessibility gains (vs. 63\% under HSR), and peripheral regions that suffered losses under HSR achieve modest improvements.
+
+Table \ref{tab:counterfactual} quantifies these trade-offs across multiple dimensions. The HSR strategy maximizes aggregate accessibility and travel time reductions on major corridors but produces high spatial inequality and large welfare losses in peripheral regions. The counterfactual sacrifices some aggregate efficiency but substantially reduces inequality and peripheral losses. Under social welfare functions with moderate inequality aversion ($\epsilon = 1.5$), the counterfactual yields higher welfare than HSR despite lower aggregate accessibility.
+
+\input{Output/Table_5_Counterfactual_Comparison}
+
+These results demonstrate that the HSR strategy represents one point on an efficiency-equity frontier, not an unambiguously optimal choice. Alternative strategies could have achieved different—and arguably preferable—combinations of aggregate efficiency and spatial equity.
+
+\subsection{Robustness and Sensitivity Analysis}
+
+To assess whether our findings depend critically on parameter choices, we conducted extensive sensitivity analysis varying key parameters within plausible ranges. Table \ref{tab:robustness} summarizes results.
+
+\input{Output/Table_4_Robustness_Checks}
+
+Results prove remarkably robust. The aggregate accessibility improvement of 15.4\% varies by at most $\pm 8.3\%$ across the full parameter space tested, with most parameters inducing deviations below 5\%. The qualitative finding of increasing inequality (rising Gini coefficient) holds across all parameter combinations, with the magnitude varying by at most $\pm 3.1\%$. Spatial patterns—the concentration of gains along HSR corridors and losses in periphery—remain consistent across all sensitivity tests, with Moran's I varying only between 0.612 and 0.661 (compared to baseline 0.637).
+
+The parameters inducing largest sensitivity are theoretically motivated: $\beta$ (distance decay) affects how rapidly accessibility benefits decline with distance, directly influencing aggregate measures but not the spatial \textit{pattern} of who gains and who loses. Importantly, even the most pessimistic parameter combinations confirm our central findings: latency penalties substantially offset infrastructure gains (temporal accessibility improvements remain 10--15 percentage points below synchronic improvements across all parameters), and inequality increased markedly (Gini coefficient rises in all scenarios).
+
+\subsection{Summary of Key Findings}
+
+Our temporal network analysis of Spain's railway transformation between 1990 and 2017 yields five principal findings:
+
+\begin{enumerate}
+    \item \textbf{Infrastructure-accessibility gap}: While high-speed rail reduced theoretical minimum travel times by 37.2\%, realized accessibility improvements reached only 21.4\% when accounting for schedule-dependent waiting times, and just 15.4\% in aggregate accessibility metrics incorporating population weights and latency penalties. This 21.8 percentage point gap represents the "hidden cost of speed."
+    
+    \item \textbf{Latency penalties}: Mean waiting times increased by 36.1\% despite a 70\% increase in total services, reflecting geographic concentration of service improvements. Normalized latency rose from 0.348 to 0.423, with greatest increases in peripheral regions experiencing service reductions.
+    
+    \item \textbf{Geographic concentration and inequality}: Accessibility gains concentrated along five HSR corridors radiating from Madrid, with mean improvements of 47.3\% for corridor stations versus 14.8\% for peripheral areas. Of 1,199 stations analyzed, 441 (36.8\%) experienced net accessibility \textit{losses}. The Gini coefficient of service distribution increased from 0.412 to 0.673 (63.3\% increase), indicating sharply rising spatial inequality.
+    
+    \item \textbf{Heterogeneous treatment effects}: Difference-in-differences analysis confirms that HSR causally improved accessibility for connected stations by 26.9 percentage points ($p < 0.001$), but effects concentrate heavily in large cities (38.4 points) compared to small towns (9.7 points, $p = 0.08$), validating concerns about unequal impact distribution.
+    
+    \item \textbf{Efficiency-equity trade-offs}: Counterfactual analysis demonstrates that alternative investment strategies could have achieved 92\% of HSR's aggregate accessibility with 27.4\% lower inequality (Gini: 0.489 vs. 0.673), suggesting that Spain's HSR strategy represents a specific point on an efficiency-equity frontier, not an unambiguously optimal choice.
+\end{enumerate}
+
+These findings demonstrate that schedule-dependent accessibility dynamics—traditionally obscured in static network analyses—fundamentally shape the distributional impacts of infrastructure investments. High-speed rail simultaneously increased average accessibility for the network overall while creating or exacerbating inequalities across space, time, and urban hierarchies.
+

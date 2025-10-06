@@ -1,0 +1,81 @@
+\section{Discussion}
+
+\subsection{Methodological Contributions and Implications}
+
+Our temporal network framework advances accessibility measurement in schedule-based transport systems through three principal innovations.
+
+\paragraph{Explicit Schedule Representation.} By constructing time-expanded graphs where nodes are station-time pairs, we make schedule dependency explicit rather than implicit. This enables calculation of accessibility for any departure time, revealing temporal heterogeneity that static network analyses overlook. The 3D accessibility matrix $A[i,j,t]$—containing travel times for all origin-destination-time combinations—provides complete information about schedule-dependent connectivity, supporting analyses ranging from aggregate system characterization to individual trip planning.
+
+\paragraph{Dual Temporal Aggregation.} Recognizing that observed hourly demand data are frequently unavailable, we develop a dual measurement strategy that bounds accessibility under different temporal assumptions. Uniform weighting provides a structural lower bound independent of demand patterns; stylized demand weighting approximates behavioral reality based on literature. That these yield consistent conclusions (Table \ref{tab:temporal_schemes}, variation $<$1 pp) demonstrates robustness—a methodological validation essential for credible accessibility research when demand data are lacking.
+
+This approach offers a template for handling temporal uncertainty in transport analysis: rather than assuming specific demand patterns or ignoring temporal dimensions entirely, calculate multiple measures and assess sensitivity. If robust (as here), conclusions strengthen; if sensitive, the variation itself becomes substantively informative.
+
+\paragraph{Computational Tractability with Modern Tools.} Temporal network analysis has historically been computationally prohibitive for large-scale applications. Our implementation demonstrates that with sparse matrix representations, parallel computation, and open-source software, even networks with hundreds of thousands of temporal nodes become tractable on standard hardware (30 minutes on a 12-core laptop). This computational accessibility opens possibilities for routine temporal network analysis in transportation planning and infrastructure evaluation.
+
+\subsection{Empirical Insights: What Temporal Networks Reveal}
+
+While our contribution is primarily methodological, the Spanish application illustrates substantive insights temporal network analysis enables.
+
+\paragraph{The Schedule Dependency Effect.} The gap between synchronic (infrastructure-limited) and temporal (schedule-dependent) accessibility quantifies how departure timing constraints affect realized mobility. This gap varies across corridors: high-frequency routes approach synchronic ideals, while low-frequency routes impose substantial temporal accessibility penalties. Static network analysis, focused on minimum times, systematically underestimates this variation.
+
+\paragraph{Temporal Heterogeneity.} Accessibility varies by factors exceeding 2:1 throughout the day (Figure \ref{fig:temporal_patterns}), creating differential impacts for travelers with different temporal constraints. Business travelers with flexible departure timing experience accessibility close to synchronic optima; those with rigid schedules (shift workers, care obligations) face substantially worse outcomes. This temporal inequality—invisible to aggregate metrics—has important equity implications.
+
+\paragraph{Spatial Clustering.} Strong positive spatial autocorrelation (Moran's I = 0.637) indicates that accessibility improvements cluster geographically rather than dispersing uniformly. This suggests network effects: a station's accessibility depends partly on neighbors' service changes, not just its own infrastructure, implying spatial interdependencies in transport system evolution.
+
+\subsection{Limitations and Extensions}
+
+\paragraph{Stylized Demand Profiles.} Our most significant limitation concerns temporal demand weights. Lacking observed Spanish hourly travel flows, we employ a stylized profile from international literature. While this approximates documented regularities (business-hours concentration, morning/evening peaks), actual patterns may vary by corridor, season, and travel purpose. Three considerations mitigate this concern.
+
+First, our dual measurement strategy provides bounds: uniform weighting requires no demand assumptions (structural limit), while weighted aggregation incorporates informed behavioral approximation. Consistency across both (Table \ref{tab:temporal_schemes}) indicates robustness.
+
+Second, sensitivity analysis (Appendix B) tests multiple alternative profiles—weekend versus weekday, seasonal variations, different peak definitions. Qualitative findings prove stable across all variants (maximum deviation: 4.7\% for aggregate accessibility).
+
+Third, the framework explicitly accommodates observed demand data when available. Future applications with access to ticket sales can replace stylized weights with revealed temporal patterns, strengthening behavioral realism while maintaining methodological consistency.
+
+\paragraph{Behavioral Homogeneity.} We assume travelers minimize total time, ignoring heterogeneous preferences over cost, comfort, reliability, and other attributes. While time minimization represents a reasonable first approximation for intercity travel—particularly business trips \citep{small2012valuation}—richer behavioral models would enhance realism. Discrete choice frameworks calibrated to revealed or stated preference data could capture attribute trade-offs, though at the cost of additional data requirements and computational complexity.
+
+\paragraph{Static Cross-Sections.} Our two-period comparison (1990 vs 2017) captures long-run changes but not transition dynamics or anticipatory effects. Panel analysis with annual observations would illuminate adjustment processes, though obtaining historical timetables for multiple years presents data challenges. Event studies around specific infrastructure openings could identify causal effects more credibly than our descriptive comparison, though such designs require exogenous variation in timing or routing currently unavailable in the Spanish context.
+
+\paragraph{Multimodal Interactions.} We focus on rail networks, treating other modes (air, road, bus) peripherally through short-distance auxiliary connections. Fuller multimodal accessibility analysis would better capture actual mobility options and competitive dynamics, particularly relevant for understanding modal substitution and system-wide transport policy impacts. Integration with
+
+ air schedules, bus timetables, and road network models represents a natural extension.
+
+\paragraph{Economic Outcomes.} We measure accessibility changes but do not estimate economic impacts—employment, productivity, land values. Linking temporal network accessibility metrics to economic outcomes through structural econometric models would enable welfare evaluation and cost-benefit analysis, though such analysis lies beyond our methodological scope.
+
+\subsection{Policy Applications and Transferability}
+
+Our framework offers several policy applications:
+
+\textbf{Infrastructure Evaluation.} Transport project appraisal typically estimates time savings from infrastructure improvements using static network models. Temporal network analysis provides more realistic assessment by accounting for schedule dependency, potentially revealing that benefits depend critically on service frequency allocation, not just infrastructure speed.
+
+\textbf{Service Design.} The temporal aggregation framework enables evaluation of different scheduling patterns—uniform service throughout the day versus peak concentration—under alternative demand assumptions. This supports operational planning complementing infrastructure decisions.
+
+\textbf{Comparative Analysis.} The framework's minimal data requirements (timetables, stations, population) and independence from proprietary demand data enable comparative studies across countries, time periods, or alternative scenarios. Researchers can assess how different transportation systems perform regarding schedule-dependent accessibility, benchmarking practices and identifying successful models.
+
+\textbf{Equity Assessment.} Temporal network analysis reveals distributional dimensions invisible to aggregate metrics: variation across time of day (affecting travelers with different temporal constraints), spatial heterogeneity (reflecting network effects and service concentration), and urban hierarchy correlations. These patterns inform equity-oriented transport policy.
+
+\subsection{Transferability to Other Transport Systems}
+
+While demonstrated with intercity rail, our framework applies to any schedule-based transport system:
+
+\begin{itemize}
+    \item \textbf{Urban transit}: Bus rapid transit, metro systems, commuter rail
+    \item \textbf{Intercity bus}: Long-distance coach services
+    \item \textbf{Ferry networks}: Scheduled maritime passenger transport
+    \item \textbf{Multimodal systems}: Integrated analysis of coordinated schedules
+\end{itemize}
+
+The dual temporal aggregation approach—uniform for structural analysis, demand-weighted for behavioral approximation—transfers directly, with demand profiles adapted to modal context (urban transit exhibits stronger peak/off-peak differentiation than intercity rail; ferry schedules show seasonal variation).
+
+\subsection{Directions for Future Research}
+
+Four research directions promise particularly high returns:
+
+\textbf{Demand Integration.} Where ticket sales data are available, replacing stylized temporal profiles with observed flows would strengthen behavioral realism. Station-pair-specific demand patterns could reveal how temporal preferences vary by corridor, travel purpose, and distance. Machine learning approaches might predict temporal demand from observable correlates where direct measurement is unavailable.
+
+\textbf{Dynamic Analysis.} Panel data with annual timetables would enable event studies around infrastructure openings, identifying causal effects and transition dynamics. Pre-post comparisons with multiple pre-treatment periods could test parallel trends more credibly than our two-period snapshot.
+
+\textbf{Behavioral Heterogeneity.} Incorporating discrete choice models capturing preferences over multiple attributes (time, cost, frequency, reliability) would better represent traveler decision-making. Integration with activity-based models could link accessibility to participation in specific activities (work, shopping, leisure), connecting transport provision to welfare outcomes more directly.
+
+\textbf{Economic Integration.} Linking temporal network accessibility metrics to economic outcomes—employment, wages, land values, firm location—through structural econometric models would enable welfare evaluation and cost-benefit analysis. Such integration would demonstrate how improved accessibility measurement translates to better economic impact assessment.
+

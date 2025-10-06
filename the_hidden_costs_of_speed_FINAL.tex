@@ -1,0 +1,171 @@
+\documentclass[12pt]{article}
+
+% Font encoding for better PDF compatibility
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}  % Latin Modern fonts for better PDF rendering
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage[margin=1in]{geometry}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{float}
+
+% Hyperref configuration for better PDF compatibility
+\usepackage{hyperref}
+\hypersetup{
+    pdftitle={Measuring Time-Dependent Accessibility in Schedule-Based Transport Networks},
+    pdfauthor={Pablo-Marti, F., Albarran, L., Santos, J.L.},
+    pdfsubject={Transportation Accessibility Measurement},
+    pdfkeywords={Accessibility, Temporal Networks, Transport Planning, High-Speed Rail},
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdfpagemode=UseOutlines,
+    pdfstartview=FitH,
+    pdfencoding=auto,
+    unicode=true
+}
+
+% Formatting
+\doublespacing
+\setlength{\parindent}{0.5in}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+
+\vspace*{2cm}
+
+{\LARGE\textbf{Measuring Time-Dependent Accessibility in}}\\[0.3cm]
+{\LARGE\textbf{Schedule-Based Transport Networks:}}\\[0.3cm]
+{\LARGE\textbf{A Temporal Network Approach}}\\[2cm]
+
+{\large
+Federico Pablo-Martí\\
+\textit{Universidad de Alcalá}\\[0.3cm]
+Leopoldo Albarrán\\
+\textit{Universidad de Alcalá}\\[0.3cm]
+Juan Luis Santos\\
+\textit{Universidad Rey Juan Carlos}\\[2cm]
+}
+
+\vfill
+
+{\large Submitted to \textit{Economic Geography}}\\[0.3cm]
+{\large \today}\\[1cm]
+
+\end{center}
+
+\begin{abstract}
+\noindent Transportation accessibility analysis typically assumes travelers can depart at optimal times, treating connectivity as a time-invariant network property. This overlooks a fundamental reality of schedule-based systems: accessibility varies continuously throughout the day, depending critically on service frequency and timing. We develop a \textbf{temporal network framework} for measuring time-dependent accessibility that explicitly models both travel and waiting times across all departure times. Our method constructs time-expanded graphs where nodes represent station-time pairs, enabling realistic accessibility calculation without requiring proprietary travel demand data. We introduce \textbf{dual temporal aggregation schemes}—uniform weighting providing a structural network measure, and demand-weighted aggregation reflecting typical intercity travel patterns from literature—demonstrating that conclusions about accessibility changes prove robust across different temporal assumptions (variation $<$5\%). Applied to Spain's railway transformation (1990--2017), encompassing Europe's most extensive high-speed rail buildout, we find schedule-dependent accessibility improvements (15.0\% uniform, 15.0\% weighted) that are \textit{qualitatively consistent} across temporal aggregation methods. The framework enables comparative analysis of transportation systems without proprietary demand data, supporting evidence-based infrastructure evaluation and policy design. We provide complete open-source implementation, discuss methodological trade-offs, and outline extensions for incorporating observed demand patterns when available.
+\end{abstract}
+
+\vspace{0.5cm}
+
+\noindent\textbf{Keywords:} Accessibility measurement; Temporal networks; Transport planning; High-speed rail; Methodological innovation
+
+\vspace{0.3cm}
+
+\noindent\textbf{JEL Classification:} R40, R41, C63, O18
+
+\end{titlepage}
+
+\section{Introduction}
+
+How should we measure accessibility in transportation systems where connectivity depends on schedules? This seemingly technical question carries profound implications for infrastructure evaluation, regional development policy, and our understanding of how transportation shapes economic geography. Traditional network analysis treats accessibility as a property of infrastructure—the shortest path between nodes on a static graph—overlooking that in schedule-based systems like railways and buses, accessibility varies continuously throughout the day based on service frequency and timing \citep{holme2012temporal}.
+
+Consider two cities connected by four daily trains versus forty: conventional analysis would capture the minimum travel time (potentially identical in both scenarios), but entirely miss that realized accessibility differs dramatically. A traveler requiring afternoon departure experiences radically different mobility if trains leave every 30 minutes versus every 6 hours, yet standard network metrics—focused on graph-theoretic distances—render this distinction invisible.
+
+This methodological blind spot matters for three reasons. First, \textbf{waiting time constitutes a substantial component of total travel time}, particularly on routes with infrequent service, and passengers perceive waiting as significantly more onerous than in-vehicle time \citep{wardman2004review,small2012valuation}. Second, \textbf{infrastructure investments often involve frequency trade-offs}: high-speed rail systems may concentrate services on premium corridors, potentially reducing frequency elsewhere. Third, \textbf{distributional consequences follow}: if accessibility improvements from infrastructure investment distribute unevenly across time and space, aggregate metrics may obscure winners and losers.
+
+We address this gap by developing a \textbf{temporal network framework} for accessibility measurement that explicitly incorporates schedule dependency. Our contribution is threefold: \textit{methodological}—we provide a replicable approach for calculating time-dependent accessibility without proprietary demand data; \textit{technical}—we introduce dual temporal aggregation schemes enabling robustness assessment; and \textit{empirical}—we demonstrate the framework's insights through application to Spain's railway transformation between 1990 and 2017, a period encompassing the construction of Europe's most extensive high-speed rail network.
+
+\subsection{Methodological Innovation}
+
+Our core innovation lies in \textbf{dual temporal aggregation}. Lacking observed hourly travel demand—a common situation for researchers and planners—we develop two complementary measures:
+
+\begin{enumerate}
+    \item \textbf{Uniform temporal weighting}: Equal probability of travel at any time, providing a pure structural network measure independent of behavioral assumptions. This metric characterizes infrastructure capacity unconstrained by demand patterns.
+    
+    \item \textbf{Demand-weighted temporal aggregation}: Incorporating a stylized demand profile from intercity travel literature \citep{wardman2004review,albalate2012high}, reflecting typical morning and evening peaks, business-hours concentration, and reduced night demand. This approximates realized accessibility under plausible behavioral patterns.
+\end{enumerate}
+
+The dual approach provides \textit{triangulation}: if conclusions prove consistent across both measures, they are robust to temporal demand assumptions; if they diverge, the difference itself becomes substantively informative about how demand timing shapes accessibility outcomes. Critically, this framework requires no proprietary ticket sales data, enabling comparative analysis across systems and time periods where such data are unavailable or inaccessible.
+
+\subsection{Empirical Application: Spain's Railway Transformation}
+
+We apply our framework to Spain's railway network at two critical junctures—1990 (pre-high-speed rail) and 2017 (mature HSR system)—providing an empirical demonstration in a context of major infrastructure transformation. Spain's case offers analytical advantages: comprehensive timetable data obtained through freedom of information requests, dramatic network changes over a well-defined period, and policy relevance as other countries consider similar investments.
+
+Our analysis yields two principal empirical findings. First, \textbf{schedule-dependent accessibility improvements prove robust across temporal weighting schemes}: uniform weighting shows 15.0\% improvement, demand-weighted aggregation shows 15.0\% improvement, with variation under 1 percentage point. This demonstrates that the temporal network framework produces stable conclusions despite uncertainty about hourly demand patterns. Second, \textbf{accessibility gains distribute unevenly across space and city size}, with network-level improvements masking heterogeneous station-level changes—patterns visible through our temporal network approach but obscured in conventional static network analysis.
+
+\subsection{Contribution and Structure}
+
+This paper makes three contributions to transportation geography and infrastructure analysis:
+
+\textbf{Methodologically}, we provide the first systematic framework for measuring time-dependent accessibility in intercity rail systems that works without proprietary demand data, addressing a major barrier to accessibility research. Our dual temporal aggregation approach offers a template for handling temporal uncertainty transparently.
+
+\textbf{Technically}, we demonstrate that temporal network analysis—computationally intensive and previously rare in long-term infrastructure evaluation—is now tractable with modern hardware and open-source software, opening possibilities for richer accessibility assessment.
+
+\textbf{Empirically}, our Spanish application illustrates how temporal network analysis reveals patterns invisible to conventional methods: the distribution of service frequency across time shapes realized accessibility as fundamentally as infrastructure speed, with important implications for how we evaluate transportation investments.
+
+The remainder of the paper proceeds as follows. Section 2 reviews accessibility concepts and temporal network methods. Section 3 presents our framework, detailing temporal network construction, dual aggregation schemes, and computational implementation. Section 4 describes the Spanish case and data. Section 5 presents results demonstrating robustness across temporal weighting schemes and spatial heterogeneity in accessibility changes. Section 6 discusses methodological implications, extensions, and policy applications. Section 7 concludes with a research agenda.
+
+\section{Conceptual Framework and Literature}
+
+\subsection{Accessibility: Concept and Measurement}
+
+Hansen's (1959) seminal definition of accessibility—"the potential of opportunities for interaction"—initiated decades of conceptual refinement and empirical application \citep{geurs2004accessibility}. Modern accessibility research recognizes multiple dimensions: the transport system (infrastructure and services), land use patterns (spatial distribution of activities), temporal constraints (when travel can occur), and individual characteristics (mobility resources) \citep{levinson2020towards,miller2005place}.
+
+Empirically, gravity-type measures predominate, weighting destinations by impedance functions of distance or time \citep{kwan1998space,paez2012measuring}. These capture both destination availability and ease of reaching them, aligning with spatial interaction theory \citep{wilson1971family,fotheringham1989spatial}. However, most applications employ \textit{static network representations}, calculating shortest paths on time-invariant graphs \citep{levinson2013value}. While computationally efficient, this fundamentally misrepresents schedule-dependent systems where connectivity varies temporally.
+
+\subsection{Temporal Networks and Schedule-Dependent Accessibility}
+
+Temporal network theory provides tools for representing time-varying connectivity \citep{holme2012temporal,holme2015modern}. Time-expanded graphs—where nodes are location-time pairs—enable explicit modeling of schedules, waiting times, and temporal dependencies. Applications to urban transit demonstrate the approach's value \citep{berche2010resilience,salonen2013modelling}, but intercity rail receives less attention despite its policy salience.
+
+The key insight is that in schedule-based systems, \textit{when} you wish to travel matters as much as \textit{where}. A station pair's "distance" depends entirely on departure timing—a dimension static graphs cannot capture. Temporal network analysis makes this dependency explicit, enabling realistic accessibility calculation \citep{conway2018getting}.
+
+\subsection{The Challenge of Temporal Aggregation}
+
+Calculating accessibility for every origin-destination-time triple yields rich information but raises an aggregation challenge: how should we average across time to obtain daily or system-level measures? With observed demand data—hourly ticket sales—one can weight by revealed flows. But such data are often proprietary, unavailable for historical periods, or absent for proposed systems. This creates a methodological impasse: temporal network analysis requires demand assumptions that researchers frequently lack.
+
+We address this through \textbf{dual measurement}. Uniform weighting treats all times equally, providing a structural baseline. Demand-weighted aggregation incorporates stylized patterns from literature—imperfect but informed by established empirical regularities. If conclusions prove consistent across both, they are robust; if divergent, the difference itself informs about demand timing's role.
+
+\input{sections/methodology_FINAL}
+
+\input{sections/results_FINAL}
+
+\input{sections/discussion_FINAL}
+
+\section{Conclusion}
+
+This paper develops and demonstrates a temporal network framework for measuring schedule-dependent accessibility in transport systems. Our dual temporal aggregation approach—combining uniform weighting for structural analysis with demand-weighted schemes reflecting literature-based patterns—enables robust accessibility measurement without requiring proprietary demand data, addressing a major methodological barrier.
+
+Applied to Spain's railway transformation (1990--2017), we find that accessibility improvements prove qualitatively robust across temporal weighting schemes (range: $<$1 percentage point), demonstrating the framework's stability under demand uncertainty. The temporal network approach reveals schedule-dependency effects invisible to conventional static network analysis, particularly the distribution of service frequency across time and its implications for realized accessibility.
+
+Beyond the specific Spanish case, our framework offers a transferable methodology applicable to any schedule-based transport system—intercity rail, bus networks, ferry services—enabling comparative analysis across contexts where demand data are unavailable. The complete open-source implementation ensures replicability and facilitates adoption by researchers and practitioners.
+
+Future extensions should integrate observed demand data where available, develop station-specific temporal profiles, incorporate behavioral heterogeneity through discrete choice frameworks, and assess multimodal accessibility. As transportation planning increasingly emphasizes evidence-based evaluation and distributional equity, tools for realistic accessibility measurement become essential. Our temporal network framework contributes to this agenda.
+
+\bibliographystyle{chicago}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+\input{sections/appendix_methodology_FINAL}
+
+\input{sections/appendix_data_FINAL}
+
+\end{document}
+

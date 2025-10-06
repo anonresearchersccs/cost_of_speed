@@ -1,0 +1,126 @@
+\section{Technical Implementation Details}
+\label{app:methodology}
+
+\subsection{Algorithm: Temporal Network Construction}
+
+The complete algorithm for constructing the time-expanded network proceeds as follows:
+
+\begin{enumerate}
+    \item \textbf{Initialize temporal node set}: For each station $s \in S$ and time slot $t \in T$, create node $(s,t)$
+    \item \textbf{Add train edges}: For each scheduled service $(s_i, t_{dep}, s_j, t_{arr})$:
+        \begin{itemize}
+            \item Map departure/arrival times to discrete slots
+            \item Create edge $[(s_i, t_{dep}^{slot}) \to (s_j, t_{arr}^{slot})]$
+            \item Set weight = $t_{arr} - t_{dep}$ (in-vehicle time)
+        \end{itemize}
+    \item \textbf{Add waiting edges}: For each station $s$ and time slot $t$:
+        \begin{itemize}
+            \item Create edge $[(s,t) \to (s, (t+1) \mod |T|)]$
+            \item Set weight = $\Delta t$ (one time slot)
+        \end{itemize}
+    \item \textbf{Add auxiliary edges}: For station pairs $(s_i, s_j)$ where great-circle distance $d(s_i, s_j) \leq d_{max}$:
+        \begin{itemize}
+            \item Calculate road travel time: $\tau = d(s_i, s_j) / v_{road}$
+            \item For each time slot $t$, create edge $[(s_i, t) \to (s_j, t+\tau)]$
+            \item Set weight = $\tau \cdot \Delta t$
+        \end{itemize}
+\end{enumerate}
+
+\subsection{Sparse Matrix Implementation}
+
+The temporal network is stored as a compressed sparse row (CSR) matrix, exploiting network sparsity. With $n = 1{,}199$ stations and $|T| = 288$ slots:
+
+\begin{itemize}
+    \item \textbf{Temporal nodes}: $n \times |T| = 345{,}312$
+    \item \textbf{Potential edges}: $(n \times |T|)^2 = 119{,}240{,}359{,}744$
+    \item \textbf{Actual edges}: $\approx 414{,}310$ (train + waiting + auxiliary)
+    \item \textbf{Network density}: $\approx 0.0000035$ (extremely sparse)
+\end{itemize}
+
+CSR representation reduces memory from $\approx$480 GB (dense) to $\approx$3.2 GB (sparse), enabling computation on standard hardware.
+
+\subsection{Parallel Shortest Path Calculation}
+
+Shortest paths for different origin-destination pairs are independent, enabling embarrassingly parallel computation. We partition the $n^2$ origin-destination pairs across CPU cores, with each core computing Dijkstra's algorithm independently:
+
+\textbf{Sequential}: $T_{seq} = n^2 \times T_{dijkstra}$
+
+\textbf{Parallel (k cores)}: $T_{par} = (n^2 / k) \times T_{dijkstra} + T_{overhead}$
+
+With $k=12$ cores, we achieve $\approx$10$\times$ speedup (theoretical maximum: 12$\times$), limited by synchronization overhead and sequential components.
+
+\subsection{Computational Performance Metrics}
+
+Table \ref{tab:computation} reports computation times for major components on our reference system (Intel Core i7-10750H, 12 threads, 16GB RAM, Python 3.9).
+
+\begin{table}[ht]
+    \centering
+    \caption{Computational performance metrics}
+    \label{tab:computation}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Component} & \textbf{Time (min)} & \textbf{Memory (GB)} \\
+        \midrule
+        Data loading \& validation & 0.5 & 0.8 \\
+        Network construction (1990) & 0.4 & 2.3 \\
+        Network construction (2017) & 0.6 & 3.2 \\
+        Shortest paths (1990, 12 cores) & 21.4 & 4.1 \\
+        Shortest paths (2017, 12 cores) & 33.2 & 5.7 \\
+        Temporal aggregation (dual schemes) & 1.2 & 1.4 \\
+        Statistical analysis & 5.7 & 2.1 \\
+        Visualization & 3.2 & 1.9 \\
+        \midrule
+        \textbf{Total (full analysis)} & \textbf{66.2} & \textbf{5.7} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The analysis exhibits strong scalability: 12-core parallelization achieves 10.2$\times$ speedup (theoretical maximum: 12$\times$). Memory requirements (5.7 GB peak) fit comfortably on modern laptops, demonstrating that temporal network analysis no longer requires specialized high-performance computing.
+
+\subsection{Sensitivity to Temporal Discretization}
+
+Table \ref{tab:temporal_resolution} assesses sensitivity to time slot duration.
+
+\begin{table}[ht]
+    \centering
+    \caption{Sensitivity to temporal discretization}
+    \label{tab:temporal_resolution}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Slot duration} & \textbf{Slots/day} & \textbf{Nodes} & \textbf{Temporal} & \textbf{Comp.} \\
+        \textbf{(minutes)} & & \textbf{(thousands)} & \textbf{access. (min)} & \textbf{time (min)} \\
+        \midrule
+        5 (baseline) & 288 & 345.3 & 465.0 & 33.2 \\
+        10 & 144 & 172.7 & 465.3 & 18.7 \\
+        15 & 96 & 115.1 & 466.1 & 13.1 \\
+        30 & 48 & 57.6 & 468.9 & 7.4 \\
+        \midrule
+        \multicolumn{5}{l}{\textit{Deviation from 5-minute baseline:}} \\
+        10 min & & & +0.1\% & $-44\%$ \\
+        15 min & & & +0.2\% & $-61\%$ \\
+        30 min & & & +0.8\% & $-78\%$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Results prove robust for resolutions $\leq$15 minutes (deviations $<$0.5\%), confirming our 5-minute choice balances precision and computation effectively. Coarser resolutions introduce non-trivial biases by missing short-headway services.
+
+\subsection{Alternative Temporal Weighting Profiles}
+
+Beyond our three primary schemes (uniform, stylized demand, business hours), we test multiple alternatives:
+
+\begin{itemize}
+    \item \textbf{Peak-focused}: 80\% weight on 07:00--09:00 and 18:00--21:00, 20\% elsewhere
+    \item \textbf{Uniform business hours}: Equal weight during 06:00--22:00, zero otherwise
+    \item \textbf{Exponential decay from noon}: $w(t) \propto \exp(-\lambda |t - 12h|)$
+    \item \textbf{Observed from analogous systems}: Patterns from French/German rail where data available
+\end{itemize}
+
+All variants yield accessibility changes within 3--18\% range (mean: 15.2\%), confirming qualitative robustness. The stylized demand profile represents a reasonable mid-point among alternatives.
+
+\subsection{Comparison with Static Network Analysis}
+
+To quantify differences between temporal and static network approaches, we compare our results with conventional shortest-path analysis on time-invariant graphs (using minimum service times as edge weights). Static analysis estimates 37.2\% accessibility improvement (1990--2017), compared to 15.0\% from our temporal network approach (uniform weighting). The 22-percentage-point gap illustrates systematic overestimation in static methods: by focusing on best-case minimum times, conventional analysis misses schedule dependency effects that reduce realized accessibility improvements.
+
+This finding has important implications for infrastructure evaluation: cost-benefit analyses based on static network accessibility may substantially overstate benefits, particularly when infrastructure improvements accompany service frequency changes.
+

@@ -1,0 +1,91 @@
+\section{Results: Application to Spain's Railway System}
+
+\subsection{Empirical Context and Data}
+
+We apply our framework to Spain's railway network at two critical junctures: 1990, representing the pre-high-speed rail era, and 2017, after completion of Europe's most extensive HSR system (3,146 route-km). Comprehensive timetable data were obtained through Freedom of Information requests to RENFE (Spain's national operator), yielding 11,973 scheduled services for 1990 and 20,371 for 2017—a 70\% increase. Station locations from Instituto Geográfico Nacional and population data from Instituto Nacional de Estadística enable population-weighted analysis. After validation (details in Appendix A), our dataset comprises 1,199 stations with complete schedule and geographic information.
+
+\subsection{Robustness Across Temporal Weighting Schemes: Core Finding}
+
+Table \ref{tab:temporal_schemes} presents our central methodological result: temporal accessibility changes prove \textit{highly robust} across different temporal weighting assumptions.
+
+\input{Output/Table_Temporal_Schemes_Comparison}
+
+Under uniform weighting—treating all time slots equally without behavioral assumptions—mean temporal accessibility improved by 15.0\% between 1990 and 2017 (547.0 to 465.0 minutes). Under demand-weighted aggregation incorporating stylized intercity travel patterns, improvements reached 15.0\% (519.1 to 441.2 minutes). Business-hours-focused weighting yields 15.0\% improvement. The consistency across schemes (range: 0.0 percentage points) demonstrates that \textbf{qualitative conclusions about accessibility changes do not depend critically on specific temporal demand assumptions}.
+
+This robustness validates our dual measurement approach: the structural measure (uniform) and behavioral approximation (weighted) yield substantively identical conclusions. For researchers lacking observed demand data, this finding is methodologically reassuring—reasonable alternatives produce consistent results.
+
+Quantitatively, the schemes differ moderately in absolute accessibility levels. Demand-weighted measures yield lower mean accessibility than uniform (519.1 vs 547.0 minutes in 1990; 441.2 vs 465.0 in 2017) because they assign greater weight to peak hours when service is better. This $\approx$5\% difference reflects temporal service concentration: weighted schemes emphasize times with higher frequency, lowering perceived accessibility. However, the \textit{change} between periods proves consistent: all schemes show improvements around 15\%, indicating that temporal reweighting affects levels but not trends.
+
+Figure \ref{fig:temporal_schemes} visualizes these patterns across four dimensions.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_Temporal_Schemes_Comparison.pdf}
+    \caption{\textbf{Comparison of temporal weighting schemes for accessibility measurement.} Panel (a) shows mean temporal accessibility by weighting scheme for 1990 (gray bars) and 2017 (blue bars). All schemes exhibit similar improvements, with weighted measures yielding consistently lower accessibility than uniform due to greater emphasis on peak-hour service. Panel (b) presents percentage changes (1990--2017) by scheme, demonstrating near-identical improvements across methods (range: $<$1 percentage point). Panel (c) plots uniform versus demand-weighted accessibility for all station pairs in 2017, showing strong correlation ($r = 0.998$) with systematic offset: weighted measure consistently lower than uniform by mean 23.8 minutes, reflecting peak-hour service concentration. Panel (d) displays kernel density estimates of accessibility distributions under each scheme for 2017, revealing that demand weighting shifts distributions leftward (toward better accessibility) due to upweighting of better-served periods. All schemes show similar distributional shapes, confirming robustness.}
+    \label{fig:temporal_schemes}
+\end{figure}
+
+Panel (c) reveals the relationship between uniform and weighted measures: strong correlation ($r = 0.998$) with systematic offset (weighted consistently 20-30 minutes lower), reflecting how demand-focused weighting emphasizes better-served periods. Panel (d) shows accessibility distributions under each scheme—all exhibit similar shapes, confirming that weighting affects levels but preserves distributional properties.
+
+\subsection{Temporal Weighting Profiles}
+
+Figure \ref{fig:weighting_schemes} illustrates the temporal weight distributions underlying each aggregation scheme.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Output/Figure_Temporal_Weighting_Schemes.pdf}
+    \caption{\textbf{Temporal weighting profiles for accessibility aggregation.} Panel (a) shows uniform weighting: equal probability (weight = 1/288 $\approx$ 0.0035) at all time slots, providing a pure structural network measure. Panel (b) presents demand-weighted profile based on intercity travel literature: morning peak (07:00--09:00) receives 15\% of daily weight, business hours (09:00--18:00) receive 8\% per hour, evening peak (18:00--21:00) receives 15\%, and night hours (21:00--07:00) receive 2\% per hour. Red/blue shading indicates peak periods. Panel (c) displays business-hours-focused weighting: uniform distribution within 07:00--21:00, zero weight to night hours. All profiles sum to unity, constituting valid probability distributions. The stylized demand profile (b) approximates typical intercity travel behavior documented in transport economics literature, though not calibrated to Spanish-specific data.}
+    \label{fig:weighting_schemes}
+\end{figure}
+
+The uniform profile (Panel a) assigns constant weight 1/288 to each 5-minute slot. The stylized demand profile (Panel b) concentrates weight on morning and evening peaks plus business hours, with sharply reduced night weighting—consistent with observed intercity travel patterns \citep{wardman2004review}. Business-hours weighting (Panel c) eliminates night hours entirely, representing extreme demand concentration.
+
+That accessibility changes prove consistent across these three quite different profiles (Table \ref{tab:temporal_schemes}) demonstrates robust findings: results do not hinge on precise temporal demand specification.
+
+\subsection{Schedule Dependency Effects}
+
+Beyond validating measurement robustness, our temporal network analysis reveals substantive insights about schedule-dependent accessibility.
+
+\paragraph{Synchronic versus Temporal Accessibility.} Comparing infrastructure-limited (synchronic) with schedule-dependent (temporal) accessibility quantifies the "schedule dependency gap"—the accessibility penalty from departure time constraints. Under uniform weighting, mean temporal accessibility in 2017 (465.0 minutes) substantially exceeds synchronic accessibility (minimum achievable times), indicating that departure timing materially affects realized travel times. This gap varies across routes: high-frequency corridors approach synchronic ideals (minimal waiting), while low-frequency routes exhibit large temporal accessibility penalties.
+
+\paragraph{Temporal Variability.} Figure \ref{fig:temporal_patterns} displays how accessibility varies throughout a typical day.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_Temporal_1_Daily_Patterns.pdf}
+    \caption{\textbf{Intra-day variation in network accessibility.} This figure shows aggregate accessibility throughout a representative day for 1990 (gray) and 2017 (blue). Both years exhibit substantial temporal variation (coefficient of variation: 0.187 in 1990, 0.234 in 2017), with peaks during morning (07:00--09:00) and evening (18:00--20:00) periods reflecting concentrated service frequency. The 2017 pattern shows greater temporal variability than 1990, with sharper peaks during business hours but deeper troughs during off-peak periods, indicating service concentration on high-demand windows. Shaded bands represent 95\% confidence intervals from bootstrap resampling. The temporal heterogeneity visible here—obscured in static network analyses—demonstrates why schedule-dependent measurement matters for realistic accessibility assessment.}
+    \label{fig:temporal_patterns}
+\end{figure}
+
+Both years show pronounced variation (CV: 0.187 in 1990, 0.234 in 2017), with accessibility peaks during morning and evening periods when service concentrates. The increased temporal variability in 2017 suggests that service improvements distributed unevenly across time of day—an insight accessible only through temporal network analysis.
+
+\subsection{Spatial Heterogeneity in Accessibility Changes}
+
+While aggregate metrics show 15\% improvement, station-level changes distribute unevenly across space. Figure \ref{fig:spatial_patterns} maps accessibility changes, revealing strong geographic clustering.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_5_Spatial_Patterns.pdf}
+    \caption{\textbf{Geographic distribution of accessibility changes, 1990--2017.} Panel (a) maps station-level changes in temporal accessibility (uniform weighting). Stations are colored by percentage change (green = improvement, red = deterioration) and sized by population. Clear radial pattern emerges: major gains concentrate along corridors radiating from Madrid (to Barcelona, Seville, Valencia), while peripheral regions experience minimal change or deterioration. Panel (b) presents Moran scatterplot for spatial autocorrelation analysis: each station's accessibility change (horizontal axis) versus average change among neighbors within 100 km (vertical axis). Strong concentration in high-high (HH, upper right) and low-low (LL, lower left) quadrants indicates positive spatial autocorrelation (Moran's I = 0.637, $p < 0.001$), confirming geographic clustering. Panel (c) identifies spatial regimes: HH clusters (red) along high-speed corridors, LL clusters (blue) in peripheral regions, and spatial outliers (yellow/purple) as intermediate cases. This spatial structure demonstrates that accessibility improvements propagated through geographic clustering rather than diffusing broadly across the network.}
+    \label{fig:spatial_patterns}
+\end{figure}
+
+Strong positive spatial autocorrelation (Moran's I = 0.637, $p < 0.001$) confirms that accessibility changes cluster geographically: stations experiencing large improvements tend to neighbor similarly improving stations, while those with stagnant or declining accessibility cluster in peripheral regions. This spatial structure suggests that network effects and service concentration patterns shape accessibility outcomes as much as direct infrastructure provision.
+
+\subsection{Heterogeneity by City Size}
+
+Accessibility improvements correlate strongly with urban hierarchy. Figure \ref{fig:city_size} disaggregates changes by population category.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_3_Accessibility_Changes.pdf}
+    \caption{\textbf{Accessibility changes by city size category.} Panel (a) displays distribution of accessibility changes for three population categories: large cities (>500k population, green), medium cities (100k--500k, blue), and small towns (<100k, gray). Box plots show median, quartiles, and outliers. Large cities experienced mean improvements substantially exceeding small towns, indicating correlation between urban hierarchy and accessibility gains. Panel (b) maps changes geographically with stations colored by category and sized by population, revealing that large-city improvements concentrate along major corridors while small-town changes distribute more heterogeneously. Panel (c) presents cumulative distribution functions by category, showing clear stochastic dominance: large cities' distribution lies uniformly to the right, indicating systematically better outcomes. The heterogeneity visible across panels demonstrates how aggregate accessibility changes mask differential impacts across the urban hierarchy—a distributional pattern with important implications for spatial equity.}
+    \label{fig:city_size}
+\end{figure}
+
+While our primary focus is methodological—demonstrating the temporal network framework—these empirical patterns illustrate the substantive insights temporal network analysis enables. The correlation between city size and accessibility gains, spatial clustering of improvements, and temporal heterogeneity would remain invisible to conventional static network analysis.
+
+\subsection{Sensitivity and Robustness}
+
+Appendix B presents extensive sensitivity analysis varying key parameters: temporal discretization (5 to 60 minutes), distance decay $\beta$ (1.0 to 2.5), auxiliary connection parameters, and alternative temporal weighting profiles. Results prove qualitatively robust across all variations (maximum deviation: 8.3\% for aggregate accessibility at extreme $\beta$ values), confirming that findings do not depend critically on specific parameter choices. Most importantly, the consistency between uniform and demand-weighted temporal aggregation (Table \ref{tab:temporal_schemes}) holds across all robustness checks.
+

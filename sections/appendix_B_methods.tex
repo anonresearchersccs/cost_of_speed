@@ -1,0 +1,196 @@
+\section{Technical Details and Algorithms}
+\label{app:methods}
+
+\subsection{Temporal Network Construction Algorithm}
+
+Algorithm \ref{alg:temporal_network} presents the complete procedure for constructing the time-expanded network.
+
+\begin{algorithm}[ht]
+\caption{Temporal Network Construction}
+\label{alg:temporal_network}
+\begin{algorithmic}[1]
+\Require Stations $S$, Schedules $\mathcal{T}$, Time slots $T$, Parameters ($v_{road}$, $d_{max}$)
+\Ensure Time-expanded graph $G = (V, E, W)$
+\State Initialize $V \leftarrow \{(s, t) : s \in S, t \in T\}$
+\State Initialize $E \leftarrow \emptyset$
+\State Initialize $W \leftarrow \emptyset$
+\State
+\Comment{Add train edges}
+\For{each scheduled service $(s_i, t_{dep}, s_j, t_{arr}) \in \mathcal{T}$}
+    \State $t_{dep}^{slot} \leftarrow \lfloor t_{dep} / \Delta t \rfloor$ \Comment{Map to time slot}
+    \State $t_{arr}^{slot} \leftarrow \lfloor t_{arr} / \Delta t \rfloor$
+    \State Add edge $e = [(s_i, t_{dep}^{slot}) \to (s_j, t_{arr}^{slot})]$ to $E$
+    \State Set weight $w(e) = t_{arr} - t_{dep}$ in $W$
+\EndFor
+\State
+\Comment{Add waiting edges}
+\For{each station $s \in S$}
+    \For{each time slot $t \in T$}
+        \State Add edge $e = [(s, t) \to (s, (t+1) \mod |T|)]$ to $E$
+        \State Set weight $w(e) = \Delta t$ in $W$
+    \EndFor
+\EndFor
+\State
+\Comment{Add road edges}
+\State Compute distance matrix $D$ using Haversine formula
+\For{each station pair $(s_i, s_j)$ where $D_{ij} \leq d_{max}$}
+    \State $\tau_{road} \leftarrow \lceil D_{ij} / v_{road} \rceil$ \Comment{Road travel time}
+    \For{each time slot $t \in T$}
+        \State $t_{arr} \leftarrow (t + \tau_{road}) \mod |T|$
+        \State Add edge $e = [(s_i, t) \to (s_j, t_{arr})]$ to $E$
+        \State Set weight $w(e) = \tau_{road} \cdot \Delta t$ in $W$
+    \EndFor
+\EndFor
+\State
+\Return $G = (V, E, W)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Shortest Path Computation}
+
+For each origin-destination-time triple, we compute shortest paths using Dijkstra's algorithm on the sparse temporal network. Key implementation details:
+
+\paragraph{Sparse Matrix Representation.} The temporal network is stored as a compressed sparse row (CSR) matrix, exploiting the fact that each temporal node connects to only a small fraction of other nodes ($\approx$ 0.0012\% density). This reduces memory requirements from $\approx$ 480 GB (dense) to $\approx$ 3.2 GB (sparse).
+
+\paragraph{Parallel Computation.} Shortest path calculations for different origin-destination pairs are independent, enabling embarrassingly parallel computation. We use Python's \texttt{multiprocessing} module to distribute calculations across 12 CPU cores, reducing wall-clock time from $\approx$ 8 hours to $\approx$ 30 minutes for the full network.
+
+\paragraph{Termination Criteria.} Dijkstra's algorithm terminates when either:
+\begin{itemize}
+    \item All temporal instances of the destination station have been reached
+    \item Path length exceeds 1,440 minutes (24 hours)
+    \item All reachable nodes have been explored
+\end{itemize}
+
+\subsection{Haversine Distance Calculation}
+
+Great-circle distances between stations are computed using the Haversine formula:
+
+\begin{equation}
+d = 2r \arcsin\left(\sqrt{\sin^2\left(\frac{\phi_2 - \phi_1}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\lambda_2 - \lambda_1}{2}\right)}\right)
+\end{equation}
+
+where $(\phi_1, \lambda_1)$ and $(\phi_2, \lambda_2)$ are the latitude-longitude coordinates of the two stations in radians, and $r = 6,371$ km is Earth's mean radius. This formula accounts for Earth's spherical geometry, providing accuracy within 0.5\% for distances up to 1,000 km—more than sufficient for Spanish rail distances.
+
+\subsection{Bootstrap Confidence Intervals}
+
+For any statistic $\theta = f(X)$ computed from data $X = \{x_1, \ldots, x_n\}$, we construct bootstrap confidence intervals as follows:
+
+\begin{enumerate}
+    \item Draw $B = 1{,}000$ bootstrap samples $X^{(b)}$ by sampling with replacement from $X$
+    \item Compute $\theta^{(b)} = f(X^{(b)})$ for each bootstrap sample
+    \item Order bootstrap estimates: $\theta^{(1)} \leq \theta^{(2)} \leq \cdots \leq \theta^{(B)}$
+    \item Extract percentiles: $CI_{95\%} = [\theta^{(25)}, \theta^{(975)}]$ (for $B = 1{,}000$)
+\end{enumerate}
+
+This percentile method provides asymptotically valid confidence intervals without requiring parametric assumptions about the estimator's distribution.
+
+\subsection{Gini Coefficient Computation}
+
+For sorted values $x_1 \leq x_2 \leq \cdots \leq x_n$ with mean $\mu$, the Gini coefficient is:
+
+\begin{equation}
+G = \frac{1}{2n^2\mu} \sum_{i=1}^{n} \sum_{j=1}^{n} |x_i - x_j|
+\end{equation}
+
+Computationally, we use the equivalent formula:
+
+\begin{equation}
+G = \frac{2\sum_{i=1}^{n} i \cdot x_i}{n \sum_{i=1}^{n} x_i} - \frac{n+1}{n}
+\end{equation}
+
+which requires $O(n \log n)$ time (dominated by sorting) rather than $O(n^2)$ for the definition.
+
+\subsection{Moran's I Spatial Autocorrelation}
+
+For observations $y_i$ at locations $i = 1, \ldots, n$ with spatial weights $w_{ij}$, Moran's I is:
+
+\begin{equation}
+I = \frac{n}{\sum_i \sum_j w_{ij}} \cdot \frac{\sum_i \sum_j w_{ij}(y_i - \bar{y})(y_j - \bar{y})}{\sum_i (y_i - \bar{y})^2}
+\end{equation}
+
+We use inverse distance weights:
+\begin{equation}
+w_{ij} = \begin{cases}
+1/d_{ij} & \text{if } d_{ij} < 100 \text{ km} \\
+0 & \text{otherwise}
+\end{cases}
+\end{equation}
+
+where $d_{ij}$ is the great-circle distance between stations. The 100 km threshold balances local spatial dependence against computational cost.
+
+Statistical significance is assessed via permutation tests: randomly permute $y_i$ values 999 times, recompute $I$ for each permutation, and compare observed $I$ to the permutation distribution.
+
+\subsection{Difference-in-Differences Estimation}
+
+The baseline DiD specification is:
+
+\begin{equation}
+\Delta A_i = \beta_0 + \beta_1 \cdot HSR_i + \beta_2 \cdot \log(Pop_i) + \beta_3 \cdot Dist_{Madrid,i} + \gamma_r + \epsilon_i
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $\Delta A_i$: Change in accessibility for station $i$ (2017 vs 1990)
+    \item $HSR_i$: Indicator for receiving HSR service
+    \item $\log(Pop_i)$: Log initial population (1990)
+    \item $Dist_{Madrid,i}$: Distance to Madrid in 100s of km
+    \item $\gamma_r$: Regional fixed effects (autonomous community)
+    \item $\epsilon_i$: Error term
+\end{itemize}
+
+Standard errors are clustered at the provincial level to account for spatial correlation in unobservables.
+
+\subsection{Counterfactual Optimization}
+
+The counterfactual investment strategy solves:
+
+\begin{equation}
+\max_{f_1, \ldots, f_n} \sum_{i,j} p_i p_j \left[\tau_{ij}(f_i, f_j)\right]^{-\beta}
+\end{equation}
+
+subject to:
+\begin{align}
+\sum_i c_i f_i &\leq B && \text{(budget constraint)} \\
+f_i &\geq f_i^{min} && \text{(minimum service)} \\
+f_i &\leq f_i^{max} && \text{(capacity constraint)}
+\end{align}
+
+where:
+\begin{itemize}
+    \item $f_i$: Service frequency at station $i$
+    \item $\tau_{ij}(f_i, f_j)$: Travel time depending on frequencies
+    \item $c_i$: Per-service cost at station $i$
+    \item $B$: Total budget (set to equal actual HSR spending)
+\end{itemize}
+
+This nonlinear program is solved using sequential quadratic programming (SQP) via SciPy's \texttt{minimize} function with SLSQP method.
+
+\subsection{Computational Performance}
+
+Table \ref{tab:computation_time} reports computation times for major analysis components on our reference system (Intel Core i7-10750H, 6 cores/12 threads, 16 GB RAM).
+
+\begin{table}[ht]
+    \centering
+    \caption{Computational performance metrics}
+    \label{tab:computation_time}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Component} & \textbf{Single-core} & \textbf{12-core} & \textbf{Memory} & \textbf{Disk} \\
+         & \textbf{(minutes)} & \textbf{(minutes)} & \textbf{(GB)} & \textbf{(MB)} \\
+        \midrule
+        Data loading \& validation & 0.5 & 0.5 & 0.8 & 145 \\
+        Network construction (1990) & 2.1 & 0.4 & 2.3 & 418 \\
+        Network construction (2017) & 3.7 & 0.6 & 3.2 & 687 \\
+        Shortest paths (1990) & 247.3 & 21.4 & 4.1 & 892 \\
+        Shortest paths (2017) & 398.6 & 33.2 & 5.7 & 1,243 \\
+        Accessibility metrics & 4.8 & 1.2 & 1.4 & 234 \\
+        Statistical analysis & 18.3 & 5.7 & 2.1 & 156 \\
+        Visualization & 3.2 & 3.2 & 1.9 & 87 \\
+        \midrule
+        \textbf{Total (full analysis)} & \textbf{678.5} & \textbf{66.2} & \textbf{5.7} & \textbf{3,862} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The analysis exhibits strong scalability: 12-core parallelization achieves 10.2× speedup (theoretical maximum: 12×), limited by sequential components (data I/O, visualization) and synchronization overhead.
+

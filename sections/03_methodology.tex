@@ -1,0 +1,162 @@
+\section{Methodology}
+
+\subsection{Data Sources and Study Period}
+
+Our analysis examines the Spanish railway network at two critical junctures: 1990, representing the pre-high-speed rail era, and 2017, capturing the network after nearly three decades of infrastructure modernization. This temporal span encompasses Spain's transformation into Europe's most extensive high-speed rail system, with over 3,100 kilometers of dedicated lines by 2017.
+
+\paragraph{Railway Network Data.} We obtained comprehensive schedule data for the Spanish railway network through a Freedom of Information Act request to RENFE (Red Nacional de los Ferrocarriles Españoles), Spain's national railway operator. The dataset includes complete daily timetables specifying departure and arrival times, station pairs, service types (high-speed AVE, medium-distance, regional, and commuter services), and operational characteristics. After data cleaning and validation (detailed in Appendix A), our final dataset comprises 11,973 scheduled services for 1990 and 20,371 services for 2017, representing a 70.2\% increase in service frequency.
+
+\paragraph{Station and Geographic Data.} Station locations were obtained from the Instituto Geográfico Nacional (IGN), Spain's national geographic institute, as geospatial shapefiles (EPSG:4326 coordinate reference system). We integrated population data from the Instituto Nacional de Estadística (INE) through spatial joins linking each station to its corresponding municipality. The final analysis includes 1,199 stations serving populations ranging from small rural communities to major metropolitan areas exceeding three million inhabitants. Station coordinates enabled calculation of great-circle distances using the Haversine formula \citep{sinnott1984virtues}, providing the foundation for multimodal connectivity analysis.
+
+\paragraph{Data Validation and Preprocessing.} We implemented rigorous quality control procedures including: (1) removal of duplicate connections (4,147 in 1990; 1,494 in 2017); (2) elimination of invalid records (self-loops, missing stations, zero travel times); (3) temporal consistency checks ensuring arrival times exceed departure times accounting for next-day arrivals; and (4) verification of station codes against official registries. Approximately 66.1\% of raw 1990 records and 98.6\% of 2017 records passed validation, with the higher retention rate in 2017 reflecting improved data quality in digital timetables.
+
+\subsection{Temporal Network Construction}
+
+Traditional network analysis of transportation systems typically represents infrastructure as static graphs where nodes are stations and edges are connections, weighted by travel time or distance \citep{guimera2005worldwide,derrible2012network}. While computationally efficient, this approach fundamentally misrepresents schedule-dependent transit systems where connectivity varies continuously throughout the day. A traveler arriving at a station at 08:00 faces different travel options, waiting times, and ultimate destinations than one arriving at 15:00, even though the physical infrastructure remains identical.
+
+\paragraph{Time-Expanded Network Representation.} We address this limitation through temporal network analysis \citep{holme2012temporal,holme2015modern}, representing the railway system as a time-expanded graph $G = (V, E, W)$ where:
+
+\begin{equation}
+V = \{(s,t) : s \in S, t \in T\}
+\end{equation}
+
+\noindent Here, $S$ denotes the set of all stations ($|S| = 1{,}199$) and $T$ represents discrete time slots partitioning the 24-hour day. Each temporal node $(s,t)$ signifies station $s$ at time $t$, transforming the network from 1,199 spatial nodes to 345,312 spatiotemporal nodes (in our full-resolution implementation with 5-minute time discretization, yielding $|T| = 288$ slots per day).
+
+\paragraph{Temporal Discretization.} The choice of temporal resolution involves balancing computational tractability against precision in capturing schedule dynamics. We partition time into 5-minute intervals, yielding 288 discrete time slots per day:
+
+\begin{equation}
+T = \{t_0, t_1, \ldots, t_{287}\} \quad \text{where} \quad t_k = k \times 5 \text{ minutes}, \, k \in [0, 287]
+\end{equation}
+
+\noindent This resolution captures typical headways in Spanish rail service (ranging from 15 minutes on high-frequency corridors to several hours on peripheral routes) while remaining computationally feasible. Sensitivity analysis (Appendix C) confirms that results remain robust to temporal resolution between 5 and 15 minutes, with deviations below 2.1\% for aggregate accessibility metrics.
+
+\paragraph{Edge Types and Connectivity.} The temporal network incorporates three distinct edge types capturing different mobility mechanisms:
+
+\begin{enumerate}
+    \item \textbf{Train edges} ($E_{train}$): Direct rail connections
+    \begin{equation}
+    e = [(s_i, t_1) \to (s_j, t_2)] \in E_{train} \iff \text{scheduled train from } s_i \text{ at } t_1 \text{ arrives at } s_j \text{ at } t_2
+    \end{equation}
+    These edges represent actual scheduled services with weights equal to in-vehicle travel time: $w(e) = t_2 - t_1$.
+    
+    \item \textbf{Waiting edges} ($E_{wait}$): Temporal transitions at stations
+    \begin{equation}
+    e = [(s, t) \to (s, t+1)] \in E_{wait} \quad \forall s \in S, \, t \in T
+    \end{equation}
+    These edges model waiting at a station, with weight $w(e) = 5$ minutes (one time slot). They enable the network to represent travelers who arrive at a station and wait for subsequent services.
+    
+    \item \textbf{Road edges} ($E_{road}$): Short-distance multimodal connections
+    \begin{equation}
+    e = [(s_i, t) \to (s_j, t + \tau_{road})] \in E_{road} \iff d(s_i, s_j) \leq d_{max}
+    \end{equation}
+    where $d(s_i, s_j)$ is the great-circle distance between stations, $d_{max} = 50$ km is the maximum feasible road connection distance, and $\tau_{road} = \lceil d(s_i, s_j) / v_{road} \rceil$ with $v_{road} = 40$ km/h representing average speeds on Spanish secondary roads \citep{deza2019regional}. These edges capture realistic multimodal travel where passengers may drive or take buses between nearby stations.
+\end{enumerate}
+
+\noindent The complete edge set is thus $E = E_{train} \cup E_{wait} \cup E_{road}$. For 2017, this yields approximately 20,371 train edges, 345,312 waiting edges, and 48,627 road edges, totaling 414,310 directed edges in the temporal network.
+
+\paragraph{Circular Time Structure.} To accommodate next-day connections and capture 24-hour travel patterns, we implement circular time representation where the final time slot connects back to the first: $[(s, t_{287}) \to (s, t_0)] \in E_{wait}$ for all $s \in S$. This structure ensures that late-evening departures can connect to early-morning arrivals the following day without artificial boundary effects.
+
+\paragraph{Shortest Path Computation.} For each origin-destination-time triple $(i,j,t)$, we compute the shortest temporal path using Dijkstra's algorithm \citep{dijkstra1959note} on the time-expanded network, implemented via sparse matrix representations for computational efficiency. The temporal distance is defined as:
+
+\begin{equation}
+A(i,j,t) = \min_{p \in \mathcal{P}(i,j,t)} \sum_{e \in p} w(e)
+\end{equation}
+
+\noindent where $\mathcal{P}(i,j,t)$ denotes all valid paths from temporal node $(i,t)$ to any temporal instance of destination station $j$, and $w(e)$ represents edge weights (travel or waiting time in minutes). We impose a maximum path length of 1,440 minutes (24 hours) to exclude unrealistic multi-day journeys, affecting less than 0.3\% of station pairs.
+
+\subsection{Accessibility Metrics}
+
+We develop a multi-faceted accessibility framework that distinguishes between theoretical minimum travel times (synchronic accessibility), schedule-dependent realized travel times (temporal accessibility), and the latency effects arising from service frequency variations.
+
+\paragraph{Synchronic Accessibility.} As a baseline measure ignoring schedule constraints, we define synchronic accessibility as the minimum achievable travel time with optimal departure timing:
+
+\begin{equation}
+A_s(i,j) = \min_{t \in T} A(i,j,t)
+\end{equation}
+
+\noindent This metric represents best-case accessibility, conceptually similar to traditional network distance but computed on the temporal network to account for actual service patterns. It provides a lower bound for travel time between any station pair and isolates infrastructure capacity from scheduling effects.
+
+\paragraph{Temporal Accessibility.} Realistically, travelers cannot always depart at the optimal moment. Temporal accessibility incorporates both in-vehicle time and waiting time:
+
+\begin{equation}
+A(i,j,t) = \tau(i,j,t) + w(i,j,t)
+\end{equation}
+
+\noindent where $\tau(i,j,t)$ represents in-vehicle travel time on the fastest available service, and $w(i,j,t)$ denotes waiting time until the next service from origin station $i$ at time $t$. This formulation explicitly captures the schedule dependency of rail accessibility: departing at time $t$ may necessitate substantial waiting if the next train to the desired destination is several hours away.
+
+\paragraph{Aggregate Accessibility Index.} To synthesize station-level accessibility into network-wide measures, we employ a population-weighted gravity-type accessibility index \citep{hansen1959accessibility,kwan1998space}:
+
+\begin{equation}
+M(t) = \frac{\sum_{i \in S} \sum_{j \in S, j \neq i} p(i) \cdot p(j) \cdot f[A(i,j,t)]}{\sum_{i \in S} \sum_{j \in S, j \neq i} p(i) \cdot p(j)}
+\end{equation}
+
+\noindent where $p(i)$ denotes the population served by station $i$, and $f[A(i,j,t)]$ is an impedance function relating travel time to accessibility. Following the gravity model tradition in spatial interaction theory \citep{wilson1971family,fotheringham1989spatial}, we specify:
+
+\begin{equation}
+f[A(i,j,t)] = A(i,j,t)^{-\beta}
+\end{equation}
+
+\noindent where $\beta = 1.5$ is the distance decay parameter. This calibration, consistent with inter-urban travel behavior in comparable contexts \citep{guimera2005worldwide,monzon2013efficiency}, implies that doubling travel time reduces effective accessibility by approximately 65\% ($2^{-1.5} \approx 0.35$).
+
+The daily aggregate accessibility averages over time slots sampled every two hours (12 samples per day):
+
+\begin{equation}
+M_{daily} = \frac{1}{12} \sum_{k=0}^{11} M(t_{24k})
+\end{equation}
+
+\noindent This sampling strategy balances computational cost against capturing diurnal variation in service patterns (morning peaks, midday lulls, evening peaks).
+
+\paragraph{Normalized Latency Index.} To quantify the latency effect—the accessibility penalty from sub-optimal departure timing—we introduce normalized latency:
+
+\begin{equation}
+L(i,j,t) = \frac{w(i,j,t)}{\max_{t' \in T} w(i,j,t')}
+\end{equation}
+
+\noindent This dimensionless measure varies from 0 (immediate service available) to 1 (maximum waiting time for this origin-destination pair). By normalizing to the route-specific maximum, $L(i,j,t)$ captures relative schedule inconvenience rather than absolute waiting time, enabling meaningful comparisons across routes with different baseline service frequencies.
+
+The network-level latency is population-weighted:
+
+\begin{equation}
+\bar{L} = \frac{\sum_{i \in S} \sum_{j \in S, j \neq i} p(i) \cdot p(j) \cdot \bar{L}(i,j)}{\sum_{i \in S} \sum_{j \in S, j \neq i} p(i) \cdot p(j)}
+\end{equation}
+
+\noindent where $\bar{L}(i,j) = |T|^{-1} \sum_{t \in T} L(i,j,t)$ is the time-averaged latency for the origin-destination pair.
+
+\paragraph{Effective Accessibility.} Synthesizing travel time and latency, we define effective accessibility as perceived travel time adjusted for waiting disutility:
+
+\begin{equation}
+E(i,j,t) = A(i,j,t) \times [1 + \alpha \cdot L(i,j,t)]
+\end{equation}
+
+\noindent where $\alpha = 0.4$ reflects the relative valuation of waiting time versus in-vehicle time, calibrated from stated preference studies indicating passengers perceive waiting time as approximately 40\% more onerous than equivalent in-vehicle time \citep{wardman2004review,small2012valuation}. This formulation implies that a journey with normalized latency $L = 0.5$ incurs a 20\% accessibility penalty relative to optimal timing ($1 + 0.4 \times 0.5 = 1.2$).
+
+\subsection{Statistical Analysis}
+
+\paragraph{Inequality Measurement.} To characterize the distribution of accessibility improvements, we compute Gini coefficients for both service frequency and population-weighted accessibility:
+
+\begin{equation}
+\text{Gini} = \frac{2\sum_{i=1}^{n} i \cdot x_i}{n \sum_{i=1}^{n} x_i} - \frac{n+1}{n}
+\end{equation}
+
+\noindent where $x_i$ represents sorted accessibility values. Gini coefficients range from 0 (perfect equality—all stations experience identical changes) to 1 (perfect inequality—all improvements concentrate in one station).
+
+\paragraph{Uncertainty Quantification.} Given potential sensitivity to parameter choices and data sampling, we employ bootstrap resampling ($n = 1{,}000$ iterations) to construct 95\% confidence intervals for all aggregate metrics. For each bootstrap iteration, we resample station pairs with replacement, recompute accessibility measures, and extract the 2.5th and 97.5th percentiles of the resulting distribution.
+
+\paragraph{Spatial Autocorrelation.} To assess whether accessibility changes cluster geographically, we compute Moran's I statistic \citep{moran1950notes}:
+
+\begin{equation}
+I = \frac{n \sum_i \sum_j w_{ij} (y_i - \bar{y})(y_j - \bar{y})}{\left(\sum_i \sum_j w_{ij}\right) \sum_i (y_i - \bar{y})^2}
+\end{equation}
+
+\noindent where $y_i$ denotes the accessibility change at station $i$, $\bar{y}$ is the mean change, and $w_{ij}$ is a spatial weight (inverse distance, $w_{ij} = 1/d_{ij}$ for $d_{ij} < 100$ km, zero otherwise). Values of $I > 0$ indicate positive spatial autocorrelation (similar accessibility changes among nearby stations), while $I < 0$ suggests spatial dispersion.
+
+\paragraph{Difference-in-Differences Analysis.} To estimate the causal effect of HSR station placement, we employ a difference-in-differences (DiD) specification comparing accessibility changes in stations that received HSR access versus those that did not:
+
+\begin{equation}
+\Delta A_i = \beta_0 + \beta_1 \cdot HSR_i + \beta_2 \cdot X_i + \epsilon_i
+\end{equation}
+
+\noindent where $\Delta A_i$ is the change in accessibility for station $i$, $HSR_i$ is an indicator for receiving HSR service, and $X_i$ includes controls (initial population, distance to Madrid, regional fixed effects). The coefficient $\beta_1$ estimates the differential accessibility gain attributable to HSR, net of general network improvements.
+
+\paragraph{Computational Implementation.} All analyses were implemented in Python 3.9 using NetworkX for graph algorithms \citep{hagberg2008exploring}, NumPy and SciPy for numerical computations \citep{harris2020array,virtanen2020scipy}, and GeoPandas for spatial operations \citep{kelsey2020geopandas}. Shortest path calculations were parallelized across 12 CPU cores using Python's multiprocessing module, reducing computation time from approximately 8 hours to 30 minutes for the full temporal network analysis. Complete code and data are available at [repository URL], ensuring full reproducibility.
+
