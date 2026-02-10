@@ -28,9 +28,17 @@ with weight $w(e) = t_2 - t_1$ (in-vehicle time).
 \end{equation}
 with weight $w(e) = \Delta t$ (one time slot), enabling travelers to wait for subsequent services.
 
-\textbf{Auxiliary edges} ($E_{aux}$) capture short-distance multimodal connections between nearby stations (road, walking) where $d(s_i, s_j) \leq d_{max}$, with travel time based on distance and modal speed.
+\textbf{Auxiliary edges} ($E_{aux}$) capture short-distance multimodal connections between nearby stations via road where $d(s_i, s_j) \leq d_{max} = 50$ km. These connections are \textit{essential} for ensuring finite accessibility to all stations, as not all stations maintain active rail service throughout both periods. Travel time incorporates both distance-based travel and intermodal switching cost:
+\begin{equation}
+w(e_{aux}) = \frac{d(s_i, s_j)}{v_{road}} + \tau_{switch}
+\end{equation}
+where $v_{road} = 40$ km/h reflects average speed on Spanish secondary roads (including congestion and urban traversals), and $\tau_{switch} = 10$ minutes represents intermodal penalty (station access time plus modal search cost) \citep{wardman2004review,small2012valuation}. Auxiliary edges exist at all time slots, reflecting continuous road availability.
 
 The complete edge set $E = E_{train} \cup E_{wait} \cup E_{aux}$ yields a directed temporal graph with circular time structure (final slot connects to first) to accommodate overnight travel.
+
+\paragraph{Daily Pattern Assumption.} Our temporal network represents a \textit{representative average day} where the observed service pattern repeats identically across days. Formally, we assume periodic boundary conditions: $G(t) = G(t + 24h)$ for all $t$. This simplification is necessary because timetable data provide "typical schedules" rather than day-specific calendars, and do not distinguish weekdays from weekends or capture seasonal variation (summer schedules, holiday suspensions, etc.). 
+
+The implication is that our accessibility measures characterize a "typical day" rather than capturing intra-weekly or seasonal heterogeneity. This is conceptually analogous to using average annual daily traffic (AADT) in road network analysis rather than hour-specific traffic on particular dates. The approach is standard in schedule-based network analysis when detailed temporal variation data are unavailable \citep{berche2010resilience,salonen2013modelling}, and appropriate for our focus on structural network properties rather than day-specific operational patterns.
 
 \paragraph{Shortest Path Computation.} For each origin-destination-time triple $(i,j,t)$, we compute the shortest temporal path using Dijkstra's algorithm:
 
@@ -58,16 +66,16 @@ A_{daily}^{uniform}(i,j) = \frac{1}{|T|} \sum_{t \in T} A(i,j,t)
 A_{daily}^{weighted}(i,j) = \sum_{t \in T} w(t) \cdot A(i,j,t)
 \end{equation}
 
-\noindent where $w(t)$ reflects a \textit{stylized demand profile} based on established patterns in intercity travel literature \citep{wardman2004review,albalate2012high}. We specify:
+\noindent where $w(t)$ reflects a \textit{stylized demand profile} constructed to approximate typical intercity travel concentration. Following documented regularities---business travel concentrates during daytime hours \citep{guirao2016labour,cascetta2020models}, with morning and evening peaks reflecting commuting patterns, and substantially reduced night demand---we assign relative hourly weights to four periods:
 
 \begin{itemize}
-    \item Morning peak (07:00--09:00): 15\% of daily demand (7.5\% per hour)
-    \item Business hours (09:00--18:00): 72\% of daily demand (8\% per hour)
-    \item Evening peak (18:00--21:00): 15\% of daily demand (5\% per hour)
-    \item Night/off-peak (21:00--07:00): 20\% of daily demand (2\% per hour)
+    \item Morning peak (07:00--09:00): 7.5\% weight per hour
+    \item Business hours (09:00--18:00): 8\% weight per hour
+    \item Evening peak (18:00--21:00): 5\% weight per hour
+    \item Night/off-peak (21:00--07:00): 2\% weight per hour
 \end{itemize}
 
-\noindent with $\sum_t w(t) = 1$ ensuring weights constitute a proper probability distribution.
+\noindent These relative weights are then normalized to ensure $\sum_t w(t) = 1$, yielding approximately: business hours 59\%, morning peak 12\%, evening peak 12\%, and night 16\% of daily probability mass. This profile is not calibrated to specific Spanish hourly demand data---which remain unavailable at this temporal resolution---but reflects general patterns in intercity travel behavior.
 
 \paragraph{Justification and Limitations.} This profile reflects documented regularities: intercity travel concentrates in business hours and commuter peaks \citep{givoni2006airline}; night demand is substantially lower. However, it remains a \textit{stylized approximation}, not calibrated to specific Spanish data (which we lack). We address this limitation through the dual measurement strategy: uniform weighting requires no demand assumptions (lower bound), while weighted aggregation incorporates informed stylization (behavioral approximation). If conclusions prove consistent across both—as we demonstrate they do—they are robust to temporal demand uncertainty.
 
@@ -91,7 +99,7 @@ To synthesize station-level accessibility into network-wide measures, we employ 
 M = \frac{\sum_{i \in S} \sum_{j \neq i} p(i) p(j) [A(i,j)]^{-\beta}}{\sum_{i \in S} \sum_{j \neq i} p(i) p(j)}
 \end{equation}
 
-\noindent where $p(i)$ denotes population at station $i$ and $\beta = 1.5$ is the distance decay parameter (standard in intercity accessibility literature \citep{monzon2013efficiency}). Lower accessibility (longer travel times) yields higher impedance $A^{-\beta}$, reducing the metric. We normalize to index form (reference year = 100) for interpretability.
+\noindent where $p(i)$ denotes population at station $i$ and $\beta = 1.5$ is the distance decay parameter (standard in intercity accessibility literature \citep{monzon2013efficiency}). Lower accessibility (longer travel times) yields higher impedance $A^{-\beta}$, reducing the metric. \textbf{Normalización del índice}: utilizamos una normalización de tiempo inverso con referencia 1990 (=100): $\text{Index}_i = (\bar{A}_{1990} / A_i) \times 100$, consistente con la implementación de código.
 
 \subsection{Statistical Analysis}
 
@@ -115,7 +123,7 @@ I = \frac{n}{\sum_i \sum_j w_{ij}} \cdot \frac{\sum_i \sum_j w_{ij}(y_i - \bar{y
 
 \subsection{Computational Implementation}
 
-All analyses employ open-source Python software: NetworkX for graph algorithms \citep{hagberg2008exploring}, NumPy/SciPy for numerical computation \citep{harris2020array,virtanen2020scipy}, and GeoPandas for spatial operations \citep{kelsey2020geopandas}. Shortest path calculations parallelize across 12 CPU cores, reducing computation from $\approx$8 hours (sequential) to $\approx$30 minutes (parallel) for the full temporal network. Complete code and data are available at [repository URL], ensuring reproducibility.
+All analyses employ open-source Python software: NetworkX for graph algorithms \citep{hagberg2008exploring}, NumPy/SciPy for numerical computation \citep{harris2020array,virtanen2020scipy}, and GeoPandas for spatial operations \citep{kelsey2020geopandas}. Construimos explícitamente el grafo expandido en tiempo (nodos estación–tiempo; aristas de espera, tren y auxiliares opcionales) y calculamos caminos mínimos con Dijkstra para cada $(i,t)$, obteniendo $A[i,j,t]$. Un runner reproducible (\texttt{run\_full\_analysis.py}) genera matrices y métricas con resolución por defecto de 5 minutos (288 slots). Para redes grandes, recomendamos paralelización por lotes de orígenes y slots.
 
 \paragraph{Data Requirements.} The framework requires:
 \begin{itemize}
@@ -124,4 +132,5 @@ All analyses employ open-source Python software: NetworkX for graph algorithms \
 \end{itemize}
 
 This minimal data requirement—publicly available in many contexts—distinguishes our approach from demand-intensive methods requiring proprietary ticket sales data.
+
 

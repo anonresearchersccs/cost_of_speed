@@ -170,15 +170,11 @@ In the notebook:
 For publication-ready results:
 
 ```bash
-jupyter notebook "Costos_of_Speed-2 CLEAN.ipynb"
+# One-click reproducible pipeline
+python run_full_analysis.py --mode full
 ```
 
-In the notebook:
-1. Change Cell 1 to: `CONFIG = AnalysisConfig(mode='full')`
-2. Menu: **Kernel** → **Restart & Run All**
-3. Wait ~20-30 minutes (with 12 cores)
-
-**Output**: All figures, tables, and results in `Output/` directory.
+This generates matrices y métricas en `Output/`. Para inspección interactiva, también es posible ejecutar el notebook, pero el runner es la vía recomendada para reproducibilidad exacta del manuscrito.
 
 ---
 
@@ -214,8 +210,7 @@ Output/tables/
 
 ```
 Output/metrics/
-├── analysis_results_full.pkl             # Complete results object
-├── metrics_comparison.csv                # Key metrics by year
+├── metrics_summary.csv                   # Key metrics by year and schemes
 ├── station_level_results.csv             # Station-level accessibility
 ├── latency_analysis.csv                  # Latency effects (if SOTA integrated)
 └── sensitivity_analysis.csv              # Robustness tests (if SOTA integrated)

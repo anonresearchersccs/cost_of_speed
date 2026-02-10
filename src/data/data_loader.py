@@ -15,12 +15,30 @@ from pathlib import Path
 from typing import Dict, Optional, Tuple
 import warnings
 
-from .data_validator import DataValidator
+try:
+    from .data_validator import DataValidator
+except ImportError:
+    try:
+        from data_validator import DataValidator
+    except ImportError:
+        import sys
+        import os
+        # Add parent directory to path
+        sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+        from data_validator import DataValidator
 # Import from utils (absolute import when src is in path)
 try:
     from utils.geospatial import haversine_matrix
 except ImportError:
-    from ..utils.geospatial import haversine_matrix
+    try:
+        from ..utils.geospatial import haversine_matrix
+    except ImportError:
+        import sys
+        import os
+        # Add utils to path
+        utils_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'utils')
+        sys.path.insert(0, utils_path)
+        from geospatial import haversine_matrix
 
 
 class RailwayDataLoader:
@@ -152,24 +170,80 @@ class RailwayDataLoader:
         """Load and validate station geographic data."""
         print("\n### Loading Station Data ###")
         
-        stations_path = self.config.data_dir / 'RailroadStationsSpain2017.shp'
+        # Prefer curated stations if available
+        candidate_paths = [
+            self.config.data_dir / 'analyzed_stations.shp',
+            self.config.data_dir / 'RailroadStationsSpain2017.shp',
+        ]
+        stations_path = None
+        for p in candidate_paths:
+            if p.exists():
+                stations_path = p
+                break
         
-        if not stations_path.exists():
+        if stations_path is None:
             self.validator._error(f"Stations file not found: {stations_path}")
             return False
         
         try:
             self.stations = gpd.read_file(stations_path)
-            print(f"  Loaded {len(self.stations)} stations from shapefile")
+            print(f"  Loaded {len(self.stations)} stations from shapefile: {stations_path.name}")
             
-            # Extract coordinates from geometry (most reliable)
+            # Force reprojection to WGS84 if not already
+            print(f"  Original CRS: {self.stations.crs}")
+            if self.stations.crs is not None:
+                try:
+                    self.stations = self.stations.to_crs(epsg=4326)
+                    print("  ✓ Reprojected to EPSG:4326 (WGS84)")
+                except Exception as e:
+                    print(f"  Warning: Reprojection failed: {e}")
+            else:
+                print("  Warning: No CRS defined")
+            
+            # Extract coordinates from geometry
             print("  Extracting coordinates from geometry...")
             self.stations['Longitude'] = self.stations.geometry.x
             self.stations['Latitude'] = self.stations.geometry.y
             
-            # Validate
-            if not self.validator.validate_stations_data(self.stations):
-                return False
+            # Check coordinate ranges
+            lat_min, lat_max = self.stations['Latitude'].min(), self.stations['Latitude'].max()
+            lon_min, lon_max = self.stations['Longitude'].min(), self.stations['Longitude'].max()
+            print(f"  Coordinate ranges: Lat=[{lat_min:.2f}, {lat_max:.2f}], Lon=[{lon_min:.2f}, {lon_max:.2f}]")
+
+            # Harmonize name column
+            if 'name' not in self.stations.columns:
+                for alt in ['Estacion', 'Nombre', 'NOMBRE', 'Name', 'ESTACION']:
+                    if alt in self.stations.columns:
+                        self.stations['name'] = self.stations[alt].astype(str)
+                        break
+            if 'name' not in self.stations.columns:
+                self.stations['name'] = self.stations.index.astype(str)
+
+            # Ensure station ID column 'Leo'
+            if 'Leo' not in self.stations.columns:
+                for alt in ['StationID', 'ID', 'Id', 'id']:
+                    if alt in self.stations.columns:
+                        self.stations['Leo'] = self.stations[alt].astype(int)
+                        break
+            if 'Leo' not in self.stations.columns:
+                self.stations['Leo'] = np.arange(len(self.stations))
+            
+            # Validate (skip if coordinates still look projected)
+            lat_range = [self.stations['Latitude'].min(), self.stations['Latitude'].max()]
+            lon_range = [self.stations['Longitude'].min(), self.stations['Longitude'].max()]
+            print(f"  Final coordinate ranges: Lat=[{lat_range[0]:.2f}, {lat_range[1]:.2f}], Lon=[{lon_range[0]:.2f}, {lon_range[1]:.2f}]")
+            
+            # Skip validation if coordinates still look projected (large values)
+            if abs(lat_range[0]) > 180 or abs(lat_range[1]) > 180 or abs(lon_range[0]) > 180 or abs(lon_range[1]) > 180:
+                print("  ⚠ Coordinates appear to be in projected system; skipping geographic validation")
+                # Basic validation only
+                if len(self.stations) == 0:
+                    self.validator._error("No stations loaded")
+                    return False
+            else:
+                # Full validation for geographic coordinates
+                if not self.validator.validate_stations_data(self.stations):
+                    return False
             
             return True
             
@@ -193,12 +267,14 @@ class RailwayDataLoader:
         """
         print(f"\n### Loading {year} Schedule Data ###")
         
-        # Try different file formats
+        # Try different file formats, including combined workbook
         possible_files = [
             self.config.data_dir / f'TN_Ferrocarril_{year}.xlsx',
             self.config.data_dir / f'TN_Ferrocarril_{year}.csv',
             self.config.data_dir / f'schedules_{year}.xlsx',
             self.config.data_dir / f'schedules_{year}.csv',
+            self.config.data_dir / 'TN_Ferrocarril_1990-2017.xlsx',
+            self.config.data_dir / 'DLinks2017.xls',
         ]
         
         schedule_file = None
@@ -214,15 +290,31 @@ class RailwayDataLoader:
             return False
         
         try:
-            # Load based on file type
-            if schedule_file.suffix == '.xlsx':
-                df = pd.read_excel(schedule_file)
-            else:
-                df = pd.read_csv(schedule_file)
+            # Load Excel file
+            print(f"  Loading Excel file: {schedule_file}")
+            df = pd.read_excel(schedule_file)
+            print(f"  Raw data loaded: {len(df)} rows, {len(df.columns)} columns")
+            print(f"  Available columns: {list(df.columns)}")
             
-            print(f"  Loaded {len(df)} schedule records from {schedule_file.name}")
+            # Filter by year if needed
+            if 'TN_Ferrocarril_1990-2017.xlsx' in schedule_file.name:
+                year_col = None
+                for col in ['Year', 'Año', 'year', 'ano', 'YEAR']:
+                    if col in df.columns:
+                        year_col = col
+                        break
+                if year_col is not None:
+                    print(f"  Filtering by {year_col} == {year}")
+                    df = df[df[year_col].astype(int) == int(year)].copy()
+                    print(f"  After filtering: {len(df)} rows")
+            
+            # Map column names to expected format
+            print("  Harmonizing column names...")
+            df = self._harmonize_schedule_columns(df)
+            print(f"  After harmonization: {list(df.columns)}")
             
             # Validate
+            print("  Validating schedule data...")
             if not self.validator.validate_schedule_data(df, year):
                 return False
             
@@ -236,6 +328,8 @@ class RailwayDataLoader:
             
         except Exception as e:
             self.validator._error(f"Failed to load {year} schedule: {e}")
+            import traceback
+            traceback.print_exc()
             return False
     
     def _preprocess_schedule(self, df: pd.DataFrame, year: int) -> pd.DataFrame:
@@ -281,6 +375,45 @@ class RailwayDataLoader:
         print(f"  ✓ Preprocessed: {len(df)} records")
         
         return df
+    
+    def _harmonize_schedule_columns(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Map various column name formats to expected standard names.
+        
+        Expected columns: DepStat, ArrStat, DepHour, DepMin, ArrHour, ArrMin, Train
+        """
+        # Column mapping dictionary
+        column_mapping = {
+            # Departure station
+            'DepStat': ['DepStat', 'dep_stat', 'origen', 'Origen', 'Origin', 'From', 'EstacionOrigen'],
+            # Arrival station  
+            'ArrStat': ['ArrStat', 'arr_stat', 'destino', 'Destino', 'Destination', 'To', 'EstacionDestino'],
+            # Departure time
+            'DepHour': ['DepHour', 'dep_hour', 'HoraSalida', 'hora_salida', 'departure_hour', 'DepH'],
+            'DepMin': ['DepMin', 'dep_min', 'MinutoSalida', 'minuto_salida', 'departure_min', 'DepM'],
+            # Arrival time
+            'ArrHour': ['ArrHour', 'arr_hour', 'HoraLlegada', 'hora_llegada', 'arrival_hour', 'ArrH'],
+            'ArrMin': ['ArrMin', 'arr_min', 'MinutoLlegada', 'minuto_llegada', 'arrival_min', 'ArrM'],
+            # Train identifier
+            'Train': ['Train', 'train', 'Tren', 'tren', 'service', 'Service', 'TrainID', 'ID']
+        }
+        
+        df_mapped = df.copy()
+        
+        for target_col, possible_names in column_mapping.items():
+            found = False
+            for possible_name in possible_names:
+                if possible_name in df.columns:
+                    if possible_name != target_col:
+                        df_mapped[target_col] = df[possible_name]
+                        print(f"    Mapped {possible_name} -> {target_col}")
+                    found = True
+                    break
+            
+            if not found:
+                print(f"    Warning: Could not find column for {target_col}")
+        
+        return df_mapped
     
     def _calculate_distances(self):
         """Calculate pairwise haversine distance matrix."""

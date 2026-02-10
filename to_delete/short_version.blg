@@ -1,0 +1,71 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: short_version.aux
+Reallocating 'name_of_file' (item size: 1) to 8 items.
+The style file: chicago.bst
+Reallocating 'name_of_file' (item size: 1) to 11 items.
+Database file #1: references.bib
+Warning--entry type for "kelsey2020geopandas" isn't style-file defined
+--line 647 of file references.bib
+Warning--I didn't find a database entry for "harvey1989condition"
+Warning--I didn't find a database entry for "venables1996equilibrium"
+Warning--I didn't find a database entry for "fujita1999spatial"
+Warning--I didn't find a database entry for "myrdal1957economic"
+Warning--I didn't find a database entry for "massey1984spatial"
+Warning--I didn't find a database entry for "vickerman1997high"
+Warning--I didn't find a database entry for "jiao2014impacts"
+Warning--I didn't find a database entry for "levinson2012accessibility"
+Warning--I didn't find a database entry for "schwanen2008struggling"
+Warning--I didn't find a database entry for "wei2016network"
+Warning--I didn't find a database entry for "yildirimoglu2015identification"
+Warning--I didn't find a database entry for "zhang2018temporal"
+Warning--I didn't find a database entry for "gimenez2007regional"
+Warning--I didn't find a database entry for "massey1994space"
+Warning--I didn't find a database entry for "sheppard2002geography"
+Warning--I didn't find a database entry for "brunsdon2020opening"
+Warning--I didn't find a database entry for "rodriguez2013does"
+Warning--I didn't find a database entry for "graham2001splintering"
+Warning--no number and no volume in gini1912variability
+Warning--page numbers missing in gini1912variability
+You've used 21 entries,
+            2861 wiz_defined-function locations,
+            773 strings with 8562 characters,
+and the built_in function-call counts, 14515 in all, are:
+= -- 1249
+> -- 1024
+< -- 2
++ -- 298
+- -- 348
+* -- 1320
+:= -- 2633
+add.period$ -- 63
+call.type$ -- 21
+change.case$ -- 148
+chr.to.int$ -- 21
+cite$ -- 23
+duplicate$ -- 381
+empty$ -- 895
+format.name$ -- 400
+if$ -- 2687
+int.to.chr$ -- 1
+int.to.str$ -- 0
+missing$ -- 20
+newline$ -- 107
+num.names$ -- 210
+pop$ -- 91
+preamble$ -- 1
+purify$ -- 274
+quote$ -- 0
+skip$ -- 397
+stack$ -- 0
+substring$ -- 857
+swap$ -- 127
+text.length$ -- 2
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 420
+warning$ -- 2
+while$ -- 217
+width$ -- 0
+write$ -- 276
+(There were 21 warnings)

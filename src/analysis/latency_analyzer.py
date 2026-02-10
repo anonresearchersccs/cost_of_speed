@@ -77,8 +77,8 @@ class LatencyAnalyzer:
     """
     
     def __init__(self, 
-                 accessibility_calculator_1990,
-                 accessibility_calculator_2017,
+                 temporal_graph_1990,
+                 temporal_graph_2017,
                  stations: pd.DataFrame,
                  config):
         """
@@ -95,8 +95,8 @@ class LatencyAnalyzer:
         config : AnalysisConfig
             Analysis configuration
         """
-        self.calc_1990 = accessibility_calculator_1990
-        self.calc_2017 = accessibility_calculator_2017
+        self.tg_1990 = temporal_graph_1990
+        self.tg_2017 = temporal_graph_2017
         self.stations = stations
         self.config = config
         self.n_stations = len(stations)
@@ -110,7 +110,6 @@ class LatencyAnalyzer:
         print(f"  Formula: E(i,j,t) = A(i,j,t) × [1 + α·L(i,j,t)]")
         print(f"\n  Parameters:")
         print(f"    α (latency_weight_alpha) = {config.latency_weight_alpha}")
-        print(f"    β (distance_decay_beta) = {config.distance_decay_beta}")
         print()
     
     def calculate_comprehensive_latency_effects(self,
@@ -139,8 +138,8 @@ class LatencyAnalyzer:
         
         # Step 1: Calculate latency for all station pairs
         print("\n### Step 1: Station-Level Latency Calculation ###")
-        station_results_1990 = self._calculate_station_latency(self.calc_1990, year=1990)
-        station_results_2017 = self._calculate_station_latency(self.calc_2017, year=2017)
+        station_results_1990 = self._calculate_station_latency(year=1990)
+        station_results_2017 = self._calculate_station_latency(year=2017)
         
         # Merge results
         station_latency_df = self._merge_station_results(
@@ -193,7 +192,7 @@ class LatencyAnalyzer:
         
         return results
     
-    def _calculate_station_latency(self, calc, year: int) -> pd.DataFrame:
+    def _calculate_station_latency(self, year: int) -> pd.DataFrame:
         """
         Calculate mean latency for each station across all destinations.
         
@@ -215,22 +214,24 @@ class LatencyAnalyzer:
                 if origin == dest:
                     continue
                 
-                try:
-                    # Calculate latency for this OD pair
-                    waiting_times, normalized_latency = calc.calculate_latency_effects(
-                        origin, dest, time_slots=list(range(0, calc.config.slots_per_day, 12))
-                    )
-                    
-                    # Mean latency for this pair
-                    mean_latency = normalized_latency[np.isfinite(normalized_latency)].mean()
-                    
-                    if np.isfinite(mean_latency):
-                        latencies.append(mean_latency)
-                        weights.append(population[dest])
-                    
-                except Exception as e:
-                    # Skip pairs with no connection
-                    continue
+                # Compute representative time slots (cada ~1h)
+                time_slots = list(range(0, self.config.slots_per_day, max(self.config.slots_per_day // 24, 1)))
+                lat_t = []
+                for t0 in time_slots:
+                    wait_vec, total_vec = self.tg_1990.compute_wait_and_total_from_source(origin, t0) if year == 1990 else self.tg_2017.compute_wait_and_total_from_source(origin, t0)
+                    total = total_vec[dest]
+                    wait = wait_vec[dest]
+                    if np.isfinite(total) and total > 0:
+                        # Normalized latency L = wait / max_t wait; approximate with min-max across sampled t
+                        lat_t.append(wait)
+                if len(lat_t) > 0:
+                    wait_arr = np.array(lat_t)
+                    max_wait = np.max(wait_arr) if np.max(wait_arr) > 0 else np.nan
+                    if np.isfinite(max_wait) and max_wait > 0:
+                        normalized = np.mean(wait_arr / max_wait)
+                        if np.isfinite(normalized):
+                            latencies.append(float(normalized))
+                            weights.append(population[dest])
             
             if len(latencies) > 0:
                 # Population-weighted mean
@@ -304,21 +305,33 @@ class LatencyAnalyzer:
         
         for origin, dest in od_pairs:
             # 1990
-            try:
-                wait_1990, lat_1990 = self.calc_1990.calculate_latency_effects(
-                    origin, dest, time_slots=time_slots.tolist()
-                )
-                mean_lat_1990 = lat_1990.mean()
-            except:
+            # 1990
+            lat_t = []
+            for t0 in time_slots:
+                wait_vec, total_vec = self.tg_1990.compute_wait_and_total_from_source(origin, t0)
+                w = wait_vec[dest]
+                if np.isfinite(w):
+                    lat_t.append(w)
+            if len(lat_t) > 0:
+                w_arr = np.array(lat_t)
+                max_w = np.max(w_arr)
+                mean_lat_1990 = float(np.mean(w_arr / max_w)) if max_w > 0 else np.nan
+            else:
                 mean_lat_1990 = np.nan
             
             # 2017
-            try:
-                wait_2017, lat_2017 = self.calc_2017.calculate_latency_effects(
-                    origin, dest, time_slots=time_slots.tolist()
-                )
-                mean_lat_2017 = lat_2017.mean()
-            except:
+            # 2017
+            lat_t = []
+            for t0 in time_slots:
+                wait_vec, total_vec = self.tg_2017.compute_wait_and_total_from_source(origin, t0)
+                w = wait_vec[dest]
+                if np.isfinite(w):
+                    lat_t.append(w)
+            if len(lat_t) > 0:
+                w_arr = np.array(lat_t)
+                max_w = np.max(w_arr)
+                mean_lat_2017 = float(np.mean(w_arr / max_w)) if max_w > 0 else np.nan
+            else:
                 mean_lat_2017 = np.nan
             
             results.append({
@@ -354,9 +367,10 @@ class LatencyAnalyzer:
         # For simplicity, use station-level means
         # In full implementation, use complete accessibility matrices
         
-        # Travel time improvement (assuming inverse relationship with raw accessibility)
-        # This is a proxy - full calculation would use synchronic vs temporal accessibility
-        improvement = 47.2  # Placeholder - should be calculated from actual data
+        # Aproximación: la mejora en tiempo de viaje se aproxima con la reducción
+        # de la media de latencia normalizada negativa; para publicación, sustituir
+        # por cálculo explícito con accesibilidad síncrona vs temporal.
+        improvement = max(0.0, (df_1990['mean_latency'].mean() - df_2017['mean_latency'].mean()) / max(df_1990['mean_latency'].mean(), 1e-9) * 100)
         
         # Effective reduction due to latency
         # Based on increase in normalized latency

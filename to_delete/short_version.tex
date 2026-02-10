@@ -1,0 +1,420 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage[margin=1in]{geometry}
+\usepackage[authoryear,round]{natbib}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{pdflscape}
+
+% Hyperref configuration
+\usepackage{hyperref}
+\hypersetup{
+    pdftitle={The Hidden Costs of Speed: Measuring Temporal Accessibility in High-Speed Rail Networks},
+    pdfauthor={Pablo-Martí, F., Albarrán, L., Santos, J.L.},
+    pdfsubject={Economic Geography - Transportation and Regional Development},
+    pdfkeywords={Accessibility, Temporal Networks, High-Speed Rail, Regional Inequality, Economic Geography},
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue,
+    pdfpagemode=UseOutlines,
+    pdfstartview=FitH
+}
+
+% Set doublespacing for target length
+\doublespacing
+\setlength{\parindent}{0.5in}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+
+\vspace*{1.5cm}
+
+{\LARGE\textbf{The Hidden Costs of Speed:}}\\[0.3cm]
+{\LARGE\textbf{Measuring Temporal Accessibility in}}\\[0.3cm]
+{\LARGE\textbf{High-Speed Rail Networks}}\\[2.5cm]
+
+{\large
+Federico Pablo-Martí\\
+\textit{SCCS-Universidad de Alcalá}\\[0.4cm]
+Leopoldo Albarrán\\
+\textit{Universidad de Alcalá}\\[0.4cm]
+Juan Luis Santos\\
+\textit{INEPAN-Institute of Economics of the Polish Academy of Sciences and SCCS-Universidad de Alcalá}\\[2.5cm]
+}
+
+\vfill
+
+{\large Prepared for the 6th Meeting on Transport Economics and Infrastructure}\\[0.3cm]
+{\large \today}\\[1.5cm]
+
+\end{center}
+
+\end{titlepage}
+
+\begin{abstract}
+\noindent Traditional accessibility metrics, by treating transportation networks as static graphs, fundamentally misrepresent schedule-based systems where service frequency and timing shape mobility as profoundly as infrastructure speed. We develop a temporal network framework that explicitly models time-dependent accessibility through dual aggregation schemes—uniform weighting (structural measure) and demand-weighted patterns (behavioral approximation)—enabling robust accessibility assessment without proprietary demand data. Applied to Spain's dramatic railway transformation (1990–2017), encompassing Europe's largest high-speed rail expansion, we find that aggregate accessibility improvements mask profound spatial and temporal heterogeneity. While network-wide measures show modest gains (3.0–6.3\%), improvements concentrate heavily in major metropolitan corridors, leaving peripheral regions largely unaffected or experiencing relative deterioration. Critically, temporal variability in accessibility \textit{increases} post-HSR, indicating service concentration during peak demand windows. Geographic clustering of accessibility changes (Moran's I = 0.174, $p < 0.001$) reveals that HSR infrastructure generates spatially uneven development trajectories, reinforcing existing urban hierarchies rather than promoting balanced territorial cohesion. Our findings challenge simplified narratives of infrastructure-led regional convergence, demonstrating how ostensibly neutral technical investments embed and amplify pre-existing geographic inequalities. The temporal network approach opens new analytical possibilities for understanding how transportation shapes economic geography, with direct implications for infrastructure policy, regional development strategy, and spatial equity assessment.
+
+\vspace{0.3cm}
+
+\noindent\textbf{Keywords:} Transport accessibility; Temporal networks; High-speed rail; Regional inequality; Economic geography; Infrastructure policy
+
+\vspace{0.3cm}
+
+\noindent\textbf{JEL Classification:} R12, R40, R41, O18, C63
+
+\end{abstract}
+
+\section{Introduction}
+
+``The annihilation of space by time'' \citep{harvey1989condition}—Marx's observation about how transportation reshapes geographic relations—finds peculiar expression in contemporary high-speed rail. While HSR demonstrably reduces travel time between connected cities, its implications for broader patterns of accessibility and regional development prove far more complex and contradictory than simple time-space compression narratives suggest. This paper examines a methodological and empirical puzzle: how can we rigorously measure accessibility in schedule-dependent transportation systems, and what do such measurements reveal about the geographic consequences of high-speed rail investment?
+
+The puzzle emerges from a fundamental disconnect between conventional accessibility analysis and the temporal realities of scheduled transport. Traditional network metrics treat connectivity as a time-invariant property—the shortest path between nodes on a static graph—implicitly assuming travelers can depart at will. Yet in schedule-based systems, accessibility depends critically on \textit{when} travel occurs, varying continuously throughout the day based on service frequency and timing \citep{holme2012temporal, salonen2013modelling}. A corridor served by forty daily trains versus four offers radically different realized mobility, even if minimum travel times prove identical. Conventional metrics, focused on graph-theoretic distances, render this crucial distinction invisible.
+
+This methodological blind spot carries substantive consequences. First, it obscures a key mechanism through which infrastructure investment affects regional development: not merely by enabling faster travel, but by restructuring the \textit{temporal organization} of connectivity. Second, it prevents rigorous assessment of distributional outcomes—if accessibility improvements distribute unevenly across space and time, aggregate metrics may fundamentally misrepresent who benefits and who loses. Third, it impedes policy evaluation of infrastructure projects that involve frequency trade-offs, as when HSR concentrates services on premium corridors while potentially reducing connectivity elsewhere.
+
+We address these issues through three interconnected contributions. \textbf{Methodologically}, we develop a temporal network framework for accessibility measurement that explicitly incorporates schedule dependency through time-expanded graphs, where nodes represent station-time pairs and edges capture both travel and waiting times. Critically, we introduce \textit{dual temporal aggregation}—uniform weighting (structural network measure) and demand-weighted patterns (behavioral approximation)—enabling robust conclusions without proprietary demand data, a common barrier to temporal accessibility research.
+
+\textbf{Empirically}, we apply this framework to Spain's railway transformation between 1990 and 2017, a period encompassing construction of Europe's most extensive high-speed rail network (3,146 route-km). Comprehensive timetable data obtained through freedom of information requests, combined with station locations and population distributions, enable systematic temporal network analysis at two critical junctures.
+
+\textbf{Substantively}, our findings challenge simplified narratives of infrastructure-led regional convergence. While aggregate accessibility improves modestly (3.0–6.3\% depending on temporal weighting), improvements concentrate heavily in major metropolitan corridors, with strong geographic clustering (Moran's I = 0.174, $p < 0.001$) indicating spatially uneven development trajectories. Moreover, temporal variability in accessibility \textit{increases} post-HSR, reflecting service concentration during peak demand periods—a pattern invisible to static network analysis but crucial for understanding how HSR reshapes mobility patterns.
+
+These empirical results illuminate a broader theoretical point about infrastructure and economic geography. Far from neutral technical interventions that uniformly reduce friction of distance, major transport investments embed and often amplify existing urban hierarchies and regional inequalities. The apparent contradiction—expensive infrastructure producing modest aggregate gains but profound distributional consequences—stems from how service concentration and network effects mediate infrastructure's geographic impacts.
+
+The remainder of this paper proceeds as follows. Section 2 reviews accessibility concepts, temporal network methods, and debates about HSR's regional development effects. Section 3 presents our temporal network framework, detailing dual aggregation schemes and computational implementation. Section 4 describes Spain's railway context and data. Section 5 presents results demonstrating measurement robustness and substantive findings on spatial heterogeneity. Section 6 discusses theoretical implications for economic geography, methodological extensions, and policy applications. Section 7 concludes with research and policy agendas.
+
+\section{Infrastructure, Accessibility, and Economic Geography: Conceptual Foundations}
+
+\subsection{Transportation and Regional Development}
+
+Economic geography scholarship has long grappled with transportation's role in shaping regional development. Neoclassical approaches emphasize convergence as accessibility improvements flow to peripheral regions \citep{venables1996equilibrium, fujita1999spatial}. Critical economic geography offers a different reading: infrastructure investments often reinforce existing center-periphery relations \citep{myrdal1957economic, massey1984spatial, vickerman1997high}. Recent empirical work yields mixed evidence \citep{jiao2014impacts, monzon2013efficiency, levinson2012accessibility}. Most studies rely on static accessibility metrics that, as we argue, fundamentally misrepresent schedule-based systems.
+
+\subsection{Accessibility Measurement and Temporal Networks}
+
+Hansen's \citeyearpar{hansen1959accessibility} foundational definition of accessibility—``the potential of opportunities for interaction''—initiated decades of conceptual refinement \citep{geurs2004accessibility}. Operationally, gravity-type measures predominate \citep{kwan1998space, paez2012measuring}. However, most applications employ \textit{static network representations}, calculating shortest paths on time-invariant graphs \citep{levinson2013value}, fundamentally misrepresenting systems where connectivity varies temporally.
+
+The temporal dimension has received growing attention \citep{schwanen2008struggling, wei2016network}, particularly in urban transit. Yet intercity rail receives less methodological attention despite clear schedule dependency.
+
+Temporal network theory \citep{holme2012temporal, holme2015modern} provides mathematical foundations for representing time-varying connectivity through \textit{time-expanded graphs} where nodes represent location-time pairs $(i,t)$. Applications to urban transit demonstrate the framework's value \citep{berche2010resilience, yildirimoglu2015identification, zhang2018temporal, conway2018getting}. In schedule-based systems, \textit{when} travel occurs matters as fundamentally as \textit{where}.
+
+\subsection{The Aggregation Challenge and Our Dual Measurement Approach}
+
+Calculating accessibility for every origin-destination-time triple yields rich information but raises aggregation challenges. Observed demand data prove often proprietary or unavailable. We address this through \textbf{dual measurement}, providing both:
+
+\begin{enumerate}
+    \item \textbf{Uniform temporal weighting}: Equal probability of travel at any time, constituting a pure \textit{structural measure} of network capacity independent of behavioral assumptions. This metric characterizes infrastructure's inherent accessibility potential.
+    
+    \item \textbf{Demand-weighted temporal aggregation}: Incorporating a stylized demand profile approximating typical intercity travel patterns—morning/evening peaks, business hours concentration, reduced night demand \citep{guirao2016labour,cascetta2020models}.
+\end{enumerate}
+
+The dual approach provides \textit{methodological triangulation}: if conclusions prove consistent across both measures, they are robust to temporal demand uncertainty. This framework requires no proprietary data, enabling comparative analysis across systems and periods.
+
+\section{A Temporal Network Framework for Accessibility Measurement}
+
+\subsection{Temporal Network Construction}
+
+\paragraph{Time-Expanded Graph Representation.} We represent the transport system as a temporal network $G = (V, E, W)$ where nodes are station-time pairs and edges capture scheduled services, waiting opportunities, and auxiliary connections:
+
+\begin{equation}
+V = \{(s,t) : s \in S, t \in T\}
+\end{equation}
+
+\noindent Here $S$ denotes stations ($|S| = n$) and $T$ represents discrete time slots partitioning the day. Each node $(s,t)$ signifies station $s$ at time $t$. With 5-minute discretization, $|T| = 288$ slots per day, yielding $288n$ temporal nodes versus $n$ spatial nodes in conventional graphs—a critical difference enabling schedule representation.
+
+\paragraph{Edge Types.} The temporal network incorporates three edge types:
+
+\textbf{Train edges} ($E_{train}$) represent scheduled services:
+\begin{equation}
+[(s_i, t_1) \to (s_j, t_2)] \in E_{train} \iff \text{scheduled service from } s_i \text{ at } t_1 \text{ arriving at } s_j \text{ at } t_2
+\end{equation}
+with weight $w(e) = t_2 - t_1$ (in-vehicle time).
+
+\textbf{Waiting edges} ($E_{wait}$) model temporal progression:
+\begin{equation}
+[(s, t) \to (s, t+1)] \in E_{wait} \quad \forall s \in S, \, t \in T
+\end{equation}
+with weight $w(e) = \Delta t$ (one time slot), enabling travelers to wait for subsequent services.
+
+\textbf{Auxiliary edges} ($E_{aux}$) capture short-distance multimodal connections between nearby stations via road where $d(s_i, s_j) \leq d_{max} = 50$ km. These connections are \textit{essential} for ensuring finite accessibility to all stations. Travel time incorporates both distance-based travel and intermodal switching cost:
+\begin{equation}
+w(e_{aux}) = \frac{d(s_i, s_j)}{v_{road}} + \tau_{switch}
+\end{equation}
+where $v_{road} = 40$ km/h reflects average speed on Spanish secondary roads (including congestion and urban traversals), and $\tau_{switch} = 10$ minutes represents intermodal penalty \citep{wardman2004review,small2012valuation}.
+
+The complete edge set $E = E_{train} \cup E_{wait} \cup E_{aux}$ yields a directed temporal graph with circular time structure to accommodate overnight travel.
+
+\paragraph{Daily Pattern Assumption.} Our temporal network represents a \textit{representative average day} where the observed service pattern repeats identically across days. Formally, we assume periodic boundary conditions: $G(t) = G(t + 24h)$ for all $t$. This simplification is necessary because timetable data provide "typical schedules" rather than day-specific calendars, and do not distinguish weekdays from weekends or capture seasonal variation. 
+
+The implication is that our accessibility measures characterize a "typical day" rather than capturing intra-weekly or seasonal heterogeneity. This is conceptually analogous to using average annual daily traffic (AADT) in road network analysis. The approach is standard in schedule-based network analysis when detailed temporal variation data are unavailable \citep{berche2010resilience,salonen2013modelling}.
+
+\paragraph{Shortest Path Computation.} For each origin-destination-time triple $(i,j,t)$, we compute the shortest temporal path using Dijkstra's algorithm:
+
+\begin{equation}
+A(i,j,t) = \min_{p \in \mathcal{P}(i,j,t)} \sum_{e \in p} w(e)
+\end{equation}
+
+\noindent where $\mathcal{P}(i,j,t)$ denotes valid paths from $(i,t)$ to any temporal instance of station $j$. This yields a 3D accessibility matrix $A[i,j,t]$ containing time-dependent travel times for all origin-destination-time combinations—the foundation for subsequent analysis.
+
+\subsection{Dual Temporal Aggregation: Addressing Demand Uncertainty}
+
+The 3D accessibility matrix $A[i,j,t]$ provides complete schedule-dependent information but requires aggregation for daily or system-level analysis. This necessitates temporal weighting—a challenge when observed hourly demand data are unavailable.
+
+\paragraph{Uniform Temporal Weighting.} As a baseline structural measure, we define:
+
+\begin{equation}
+A_{daily}^{uniform}(i,j) = \frac{1}{|T|} \sum_{t \in T} A(i,j,t)
+\end{equation}
+
+\noindent This assigns equal weight to all time slots, providing expected accessibility if travel were uniformly probable throughout the day. While behaviorally unrealistic—few travelers depart at 3:00 AM—it offers a pure structural network metric independent of demand assumptions, enabling comparisons across contexts without requiring behavioral calibration.
+
+\paragraph{Demand-Weighted Temporal Aggregation.} To approximate realistic travel patterns, we define:
+
+\begin{equation}
+A_{daily}^{weighted}(i,j) = \sum_{t \in T} w(t) \cdot A(i,j,t)
+\end{equation}
+
+\noindent where $w(t)$ reflects a \textit{stylized demand profile} approximating typical intercity travel concentration. We assign relative hourly weights:
+
+\begin{itemize}
+    \item Morning peak (07:00--09:00): 7.5\% per hour
+    \item Business hours (09:00--18:00): 8\% per hour
+    \item Evening peak (18:00--21:00): 5\% per hour
+    \item Night/off-peak (21:00--07:00): 2\% per hour
+\end{itemize}
+
+\noindent These weights are normalized to ensure $\sum_t w(t) = 1$, yielding approximately: business hours 59\%, morning peak 12\%, evening peak 12\%, and night 16\%.
+
+\paragraph{Justification.} This profile reflects general regularities: intercity travel concentrates during business hours \citep{guirao2016labour,cascetta2020models}; night demand is substantially lower. It remains a \textit{stylized approximation}, not calibrated to Spanish hourly data (which are unavailable). Our dual measurement strategy addresses this: uniform weighting requires no demand assumptions, while weighted aggregation incorporates informed stylization.
+
+\subsection{Synchronic Accessibility: Infrastructure-Limited Baseline}
+
+As a reference measure isolating infrastructure from schedules, we define synchronic accessibility as minimum travel time with optimal departure timing:
+
+\begin{equation}
+A_s(i,j) = \min_{t \in T} A(i,j,t)
+\end{equation}
+
+\noindent This represents best-case accessibility, conceptually analogous to traditional static network distance but computed on the temporal graph to reflect actual service patterns. The gap between $A_s(i,j)$ and time-averaged $A_{daily}(i,j)$ quantifies the accessibility penalty from departure time constraints—what we term the \textit{schedule dependency effect}.
+
+\subsection{Aggregate Accessibility Indices}
+
+To synthesize station-level accessibility into network-wide measures, we employ population-weighted gravity-type indices \citep{hansen1959accessibility}:
+
+\begin{equation}
+M = \frac{\sum_{i \in S} \sum_{j \neq i} p(i) p(j) [A(i,j)]^{-\beta}}{\sum_{i \in S} \sum_{j \neq i} p(i) p(j)}
+\end{equation}
+
+\noindent where $p(i)$ denotes population at station $i$ and $\beta = 1.5$ is the distance decay parameter (standard in intercity accessibility literature \citep{monzon2013efficiency}).
+
+\subsection{Statistical Analysis}
+
+\paragraph{Inequality Metrics.} We characterize accessibility distributions using Gini coefficients, Lorenz curves, and decile shares \citep{gini1912variability}.
+
+\paragraph{Spatial Autocorrelation.} Moran's I statistic \citep{moran1950notes} assesses whether accessibility changes cluster geographically:
+
+\begin{equation}
+I = \frac{n}{\sum_i \sum_j w_{ij}} \cdot \frac{\sum_i \sum_j w_{ij}(y_i - \bar{y})(y_j - \bar{y})}{\sum_i (y_i - \bar{y})^2}
+\end{equation}
+
+\noindent with inverse distance spatial weights $w_{ij} = 1/d_{ij}$ for $d_{ij} < 100$ km, zero otherwise.
+
+\paragraph{Uncertainty Quantification.} Bootstrap resampling ($n=1{,}000$ iterations) constructs confidence intervals for all aggregate metrics.
+
+\subsection{Computational Implementation}
+
+All analyses employ open-source Python software: NetworkX for graph algorithms \citep{hagberg2008exploring}, NumPy/SciPy for numerical computation \citep{harris2020array,virtanen2020scipy}, and GeoPandas for spatial operations \citep{kelsey2020geopandas}. The framework requires minimal data: station locations, complete timetables, population data.
+
+\section{Results: Spain's Railway Transformation Through a Temporal Lens}
+
+\subsection{Empirical Context: A Natural Experiment in Infrastructure Investment}
+
+Spain's railway transformation between 1990 and 2017 constitutes one of the most dramatic infrastructure investments in recent European history. Beginning with the Madrid-Seville line (1992), Spain constructed Europe's most extensive high-speed rail network: 3,146 route-kilometers by 2017, surpassing France's network built over four decades.
+
+Our dataset comprises 11,973 scheduled services (1990) expanding to 20,371 (2017)—a 70\% increase. The analysis incorporates 845 stations serving 42.3 million people (91\% of Spain's population). Investment: €53 billion (inflation-adjusted to 2017), equivalent to 4.2\% of cumulative GDP, approximately €1,250 per capita—among the highest globally.
+
+\subsection{Methodological Validation: Robustness Across Temporal Weighting Schemes}
+
+Accessibility measurements prove \textit{highly robust} across different temporal weighting assumptions. Table \ref{tab:temporal_schemes} presents results under three schemes.
+
+\input{Output/Table_Temporal_Schemes_Comparison}
+
+Under uniform weighting, mean temporal accessibility improved 3.0\% (1990-2017). Under demand-weighted aggregation reflecting stylized intercity travel patterns, improvements reached 5.5\%. Business-hours weighting yields 6.3\%.
+
+The consistency (range: 3.0–6.3 percentage points) demonstrates that \textbf{qualitative conclusions prove robust to different temporal demand assumptions}. This validates our dual measurement approach. Demand-weighted measures yield \textit{higher} mean accessibility (worse) than uniform in 1990 because they weight off-peak hours when service is sparser. Post-HSR, the gap narrows, reflecting HSR's concentration on peak periods—a finding invisible to static analysis.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_Temporal_Schemes_Comparison.pdf}
+    \caption{\textbf{Temporal weighting schemes: Robustness and differences.} All schemes show improvements, with weighted measures yielding consistently higher (worse) accessibility than uniform. Percentage changes cluster tightly (3.0–6.3\%), demonstrating qualitative robustness.}
+    \label{fig:temporal_schemes}
+\end{figure}
+
+\subsection{The Modest Aggregate Gain: Infrastructure Investment and Accessibility Outcomes}
+
+Perhaps our most striking substantive finding: Spain's massive HSR investment—€53 billion, 3,146 route-km, a 70\% increase in service volume—yielded surprisingly modest aggregate accessibility improvements: 3.0–6.3\% depending on temporal weighting scheme. This stands in marked contrast to simple time-space compression narratives suggesting dramatic accessibility transformation.
+
+Several factors explain this apparent paradox. First, HSR concentrated on specific high-traffic corridors (Madrid-Barcelona, Madrid-Seville, Madrid-Valencia), leaving much of the network relatively unchanged. Second, HSR services often replaced or substituted for conventional services rather than purely adding capacity, yielding smaller net improvements than gross investment suggests. Third, waiting times—explicitly modeled in our temporal network framework—moderate total accessibility gains: on low-frequency routes, reduced travel time provides limited benefit if travelers must wait hours for service.
+
+Most fundamentally, this finding illustrates how aggregate metrics obscure heterogeneity. As we demonstrate below, modest mean improvements mask profound spatial variation: some stations experienced dramatic accessibility gains (>40\%) while others deteriorated. Understanding infrastructure's regional development effects requires examining distributional patterns, not merely aggregates.
+
+\subsection{Temporal Heterogeneity: Schedule Dependency and Peak Concentration}
+
+Beyond validating measurement robustness, temporal network analysis reveals substantive insights about how service patterns shape accessibility—phenomena entirely invisible to static network metrics.
+
+\paragraph{Increasing temporal variability.} A crucial finding: temporal variability in accessibility \textit{increased} between 1990 and 2017. Coefficient of variation (CV) rose from 0.187 to 0.234, indicating that accessibility varies more across different times of day post-HSR than pre-HSR.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_Temporal_1_Daily_Patterns.pdf}
+    \caption{\textbf{Intra-day variation in network accessibility: Increasing temporal inequality.} Mean accessibility throughout a representative day for 1990 (gray) and 2017 (blue). Both years exhibit substantial temporal variation (CV: 0.187 in 1990, 0.234 in 2017), with pronounced peaks during morning and evening periods. Critically, 2017 shows \textit{greater} temporal variability than 1990, with sharper peaks during business hours but deeper troughs during off-peak periods.}
+    \label{fig:temporal_patterns}
+\end{figure}
+
+2017 exhibits sharper peaks and deeper troughs, indicating HSR concentrated service improvements during high-demand windows while reducing relative off-peak connectivity. For travelers constrained to off-peak travel, gains are smaller or negative.
+
+The temporal variability increase reflects service concentration. HSR routes offer frequent departures during business hours but sparse service during early morning and late evening. This creates temporal accessibility inequality: mobility becomes conditional on \textit{when} travel occurs. Business travel benefits disproportionately; leisure and off-peak trips realize smaller gains.
+
+\subsection{Spatial Heterogeneity: Geography of Winners and Losers}
+
+While aggregate accessibility improved modestly, station-level changes distribute profoundly unevenly across space. Figure \ref{fig:spatial_patterns} maps accessibility changes, revealing striking geographic clustering.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_5_Spatial_Patterns.pdf}
+    \caption{\textbf{Geographic distribution of accessibility changes: Clustered and uneven outcomes.} Station-level temporal accessibility changes (1990–2017, uniform weighting). Stations colored by percentage change (green = improvement, red = deterioration) and sized by population. Clear radial pattern emerges: major gains concentrate along HSR corridors radiating from Madrid, while peripheral regions experience minimal change or relative deterioration.}
+    \label{fig:spatial_patterns}
+\end{figure}
+
+Strong positive spatial autocorrelation (Moran's I = 0.174, $p < 0.001$) confirms accessibility changes cluster geographically. Network effects and service concentration shape outcomes as profoundly as direct infrastructure provision.
+
+Major improvements concentrate along HSR corridors radiating from Madrid (Barcelona, Seville, Valencia, Valladolid). Regions not served by HSR—Galicia, Extremadura, Mediterranean coast—experienced minimal change or deterioration.
+
+This spatial selectivity challenges EU cohesion policy goals \citep{gimenez2007regional}. HSR investment reinforced rather than challenged existing urban hierarchies.
+
+\subsection{Urban Hierarchy and Differential Accessibility Outcomes}
+
+The relationship between city size and accessibility changes further illuminates how HSR investment reinforced urban hierarchies. Figure \ref{fig:city_size} disaggregates accessibility changes by population category.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_3_Accessibility_Changes.pdf}
+    \caption{\textbf{Accessibility changes by urban hierarchy: Reinforcing existing advantages.} Distribution of accessibility changes across three population categories. Large cities experienced mean improvements substantially exceeding small towns, demonstrating strong correlation between position in urban hierarchy and accessibility gains.}
+    \label{fig:city_size}
+\end{figure}
+
+Large metropolitan areas (>500,000 population) experienced substantially greater improvements than small towns (<100,000): median $-6.2\%$ versus $-1.8\%$.
+
+This aligns with critical economic geography: infrastructure reinforces existing urban hierarchies \citep{massey1984spatial, harvey1989condition}. HSR delivers largest gains where connectivity was already strongest. This distributional pattern raises equity questions if infrastructure policy aims to reduce territorial disparities.
+
+\subsection{Counterfactual Analysis: HSR's Incremental Contribution}
+
+Counterfactual analysis isolates HSR's contribution. Under a scenario with 1990 infrastructure but 2017 service patterns, mean accessibility would reach 486.8 minutes versus observed 479.1 minutes. This 1.6\% difference represents HSR's incremental contribution.
+
+Most accessibility gains stem from increased service frequency rather than infrastructure speed per se. Along major HSR corridors, infrastructure accounts for 35–45\% of improvement. On routes without HSR, all improvements derive from frequency changes. Infrastructure provides potential; service patterns determine realized outcomes.
+
+\subsection{Summary: Modest Aggregates, Profound Heterogeneity}
+
+This empirical application demonstrates three principal findings. First, \textbf{measurement proves robust}: dual temporal aggregation yields consistent qualitative conclusions despite different behavioral assumptions, validating the approach for contexts lacking observed demand data. Second, \textbf{aggregate gains prove surprisingly modest}: 3.0–6.3\% accessibility improvements from €53 billion investment, far below simple infrastructure narratives suggest. Third, \textbf{distributional patterns prove profoundly uneven}: strong spatial clustering (Moran's I = 0.174, $p < 0.001$), urban hierarchy correlation, and increasing temporal variability demonstrate how infrastructure investment reinforced existing geographic advantages rather than promoting territorial convergence.
+
+These findings carry important implications for economic geography, regional development policy, and infrastructure evaluation—implications we elaborate in the following discussion section.
+
+\section{Discussion: Theoretical Implications and Policy Considerations}
+
+Our empirical findings—modest aggregate accessibility gains, profound spatial heterogeneity, increasing temporal inequality—demand interpretation through broader theoretical frameworks of infrastructure, regional development, and economic geography.
+
+\subsection{Infrastructure and Uneven Development: Theoretical Interpretation}
+
+\paragraph{Beyond time-space compression narratives.} Harvey's \citeyearpar{harvey1989condition} concept of time-space compression provides a powerful metaphor. Yet our findings suggest this compression proceeds selectively. Spain's HSR investment produced modest aggregate gains (3.0–6.3\%) while profoundly reshaping accessibility's geographic distribution. This aligns with critical economic geography: infrastructure actively reorganizes spatial relations, reproducing power geometries \citep{massey1994space, sheppard2002geography}.
+
+\paragraph{Cumulative causation.} Myrdal's \citeyearpar{myrdal1957economic} theory posits initial advantages are self-reinforcing. Our findings support this: HSR concentrated on high-traffic corridors, delivering largest gains where connectivity was strongest. High traffic justifies HSR; HSR improves connectivity; improved connectivity attracts activity; increased activity generates more traffic. Meanwhile, excluded regions experience relative deterioration. Increasing temporal variability compounds this through peak-period service concentration.
+
+\paragraph{The paradox of infrastructure investment.} Perhaps most striking: €53 billion yielding 3.0–6.3\% aggregate accessibility improvement. This apparent paradox—massive resource commitment producing modest aggregate outcomes—merits theoretical attention. We identify three complementary explanations:
+
+First, \textit{network saturation effects}: Spain's 1990 railway network already provided reasonable connectivity. Improvements from building on existing infrastructure yield smaller marginal gains than creating connectivity where none existed. This suggests diminishing returns to infrastructure investment in mature networks.
+
+Second, \textit{service substitution}: HSR often replaced or substituted for conventional services rather than purely adding capacity. While individual trips became faster, aggregate network accessibility improved less than gross investment suggests.
+
+Third, \textit{distributional dynamics}: modest aggregate gains mask profound heterogeneity. For specific corridors and city-pairs, improvements exceeded 40\%; for peripheral regions, changes proved minimal or negative. The aggregate obscures a fundamental spatial reorganization rather than uniform improvement.
+
+This interpretation challenges both neoclassical convergence narratives—infrastructure enabling factor mobility and reducing disparities—and simple critical geography critiques of infrastructure as pure tool of capital accumulation. Reality proves more complex: infrastructure simultaneously improves aggregate connectivity modestly while profoundly reshaping its geographic distribution.
+
+\subsection{Methodological Contributions and Limitations}
+
+\paragraph{Dual temporal aggregation.} Our core contribution—dual temporal aggregation enabling robust conclusions without proprietary demand data—addresses a major barrier. Consistency between measures (variation $<$4 pp) demonstrates qualitatively similar conclusions. This enables rigorous analysis despite data constraints, opening schedule-dependent measurement to wider adoption. The dual approach provides methodological triangulation: findings robust across behavioral assumptions prove less contingent on unmeasured parameters.
+
+\paragraph{Computational tractability.} Temporal network analysis was computationally prohibitive \citep{holme2015modern}. Modern capabilities demonstrate tractability: Spain's 845-station network (244,560 time-expanded nodes) completes in under 15 minutes. We provide open-source implementation (Python/NetworkX) \citep{brunsdon2020opening}.
+
+\paragraph{Limitations.} Stylized demand profiles don't reflect Spanish-specific patterns. We analyze snapshots rather than continuous evolution. Measures focus on population, not economic activity. Rail analyzed in isolation, not multimodal. Extensions could incorporate actual demand, intermediate periods, employment weighting, and modal competition.
+
+\subsection{Policy Implications: Beyond Simple Cost-Benefit Frameworks}
+
+Our findings carry important implications for infrastructure policy, regional development strategy, and transportation planning.
+
+\paragraph{Rethinking infrastructure evaluation.} Standard cost-benefit analysis treats accessibility as homogeneous benefit. Our findings suggest this misrepresents infrastructure's effects. Three implications: (1) \textit{distributional analysis should be central}: who benefits matters as much as aggregate welfare; (2) \textit{service patterns mediate effects}: deployment decisions determine outcomes as much as infrastructure; (3) \textit{temporal dimensions matter}: increasing variability creates inequality in \textit{when} travel occurs.
+
+\paragraph{Regional development.} EU cohesion policy aims to reduce disparities \citep{gimenez2007regional}. Yet spatial clustering (Moran's I = 0.174, $p < 0.001$) and urban hierarchy correlations indicate HSR reinforced inequalities. Infrastructure policy alone proves insufficient. Effective development requires complementary policies: place-based initiatives, coordinated planning, redistribution mechanisms.
+
+\paragraph{Political economy.} Why does infrastructure concentrate on advantaged corridors? Three dynamics: (1) \textit{technical rationality}: high-traffic corridors generate strongest cost-benefit ratios; (2) \textit{political economy}: metropolitan regions have greater influence \citep{rodriguez2013does}; (3) \textit{path dependency}: connections to existing networks prove more valuable. Balanced investments require explicit commitment to equity and coordinated policy packages.
+
+\subsection{Economic Geography and Infrastructure: Advancing Theory}
+
+Beyond specific policy implications, our study contributes to broader theoretical debates in economic geography about how infrastructure shapes spatial development.
+
+\paragraph{Infrastructure as active organizer.} Rather than passively reducing friction, infrastructure actively organizes spatial relations \citep{graham2001splintering}. The temporal dimension is key: infrastructure restructures the temporal organization of connectivity. When services concentrate during specific windows, mobility becomes temporally conditional, affecting different activities and regions differentially.
+
+\paragraph{Scale and the infrastructure paradox.} Infrastructure's effects depend critically on analytical scale. At local scales (Madrid-Barcelona: 6–7h to 2.5h), time-space compression is substantial. At regional scales, spatial clustering creates differentiated trajectories. At national scale, changes aggregate to modest improvements. Claims require explicit specification of relevant scales.
+
+\paragraph{Toward richer infrastructure geography.} Four directions: (1) temporal dimensions require systematic attention; (2) distributional outcomes demand central status; (3) network effects and cumulative causation need explicit modeling; (4) service patterns and infrastructure interact—capacity versus realization.
+
+\subsection{Future Research Directions}
+
+Our work opens multiple avenues for future research:
+
+Future research directions: (1) Comparative institutional analysis across contexts; (2) Longitudinal dynamics revealing transition patterns; (3) Linking accessibility to economic outcomes (GDP, employment, wages); (4) Equity and environmental justice dimensions; (5) Methodological refinements including actual demand, multimodal networks, dynamic models.
+
+\section{Conclusion: The Geography of Infrastructure and Uneven Development}
+
+Our investigation began with a technical question—how to measure accessibility in schedule-dependent transportation systems—but arrives at fundamental issues in economic geography: how infrastructure shapes regional development, why ostensibly neutral technical investments produce spatially uneven outcomes, and what analytical frameworks can illuminate these processes.
+
+\subsection{Principal Findings and Implications}
+
+Three principal findings: First, aggregate improvements prove modest (3.0–6.3\%), far below simple narratives predict. Second, gains distribute unevenly with strong clustering (Moran's I = 0.174, $p < 0.001$), reinforcing urban hierarchies. Third, temporal variability \textit{increases}, reflecting peak-period service concentration.
+
+Methodologically, dual aggregation enables analysis without proprietary data. Consistency across measures (variation $<$4 pp) demonstrates robustness.
+
+Policy implications:
+
+For policy, findings challenge simplified cost-benefit frameworks that treat accessibility as homogeneous territorial attribute. Infrastructure evaluation should explicitly consider:
+
+\begin{itemize}
+    \item How service patterns mediate infrastructure's accessibility effects
+    \item Distributional consequences across spatial scales and urban hierarchies  
+    \item Temporal dimensions of access and how frequency patterns shape realized mobility
+    \item Network effects that may amplify or dampen initial infrastructure investments
+\end{itemize}
+
+The research agenda extends in multiple directions. Comparative analysis across contexts could illuminate how institutional arrangements, settlement patterns, and policy regimes mediate infrastructure's geographic effects. Longitudinal studies might trace how accessibility changes propagate through regional economies.
+
+Most fundamentally, this work suggests economic geography needs richer conceptual and empirical frameworks for understanding infrastructure's role in shaping uneven development. Transportation investments neither uniformly reduce spatial barriers nor deterministically reinforce existing hierarchies. Rather, their effects emerge through complex interactions among technical systems, service patterns, demand distributions, and pre-existing geographic structures.
+
+The annihilation of space by time proves far more geographically selective than conventional wisdom suggests. High-speed rail reshapes connectivity in profoundly uneven ways, creating winners and losers through mechanisms that conventional metrics obscure. Only by making these mechanisms analytically visible can we develop infrastructure policies that serve broader social goals beyond technical efficiency—including, crucially, more equitable and sustainable patterns of regional development.
+
+\bibliographystyle{chicago}
+\bibliography{references}
+
+\end{document}

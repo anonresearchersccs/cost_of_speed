@@ -20,7 +20,7 @@ While our contribution is primarily methodological, the Spanish application illu
 
 \paragraph{Temporal Heterogeneity.} Accessibility varies by factors exceeding 2:1 throughout the day (Figure \ref{fig:temporal_patterns}), creating differential impacts for travelers with different temporal constraints. Business travelers with flexible departure timing experience accessibility close to synchronic optima; those with rigid schedules (shift workers, care obligations) face substantially worse outcomes. This temporal inequality—invisible to aggregate metrics—has important equity implications.
 
-\paragraph{Spatial Clustering.} Strong positive spatial autocorrelation (Moran's I = 0.637) indicates that accessibility improvements cluster geographically rather than dispersing uniformly. This suggests network effects: a station's accessibility depends partly on neighbors' service changes, not just its own infrastructure, implying spatial interdependencies in transport system evolution.
+\paragraph{Spatial Clustering.} Strong positive spatial autocorrelation (Moran's I = 0.174, $p < 0.001$) indicates that accessibility improvements cluster geographically rather than dispersing uniformly. This suggests network effects: a station's accessibility depends partly on neighbors' service changes, not just its own infrastructure, implying spatial interdependencies in transport system evolution.
 
 \subsection{Limitations and Extensions}
 
@@ -35,6 +35,8 @@ Third, the framework explicitly accommodates observed demand data when available
 \paragraph{Behavioral Homogeneity.} We assume travelers minimize total time, ignoring heterogeneous preferences over cost, comfort, reliability, and other attributes. While time minimization represents a reasonable first approximation for intercity travel—particularly business trips \citep{small2012valuation}—richer behavioral models would enhance realism. Discrete choice frameworks calibrated to revealed or stated preference data could capture attribute trade-offs, though at the cost of additional data requirements and computational complexity.
 
 \paragraph{Static Cross-Sections.} Our two-period comparison (1990 vs 2017) captures long-run changes but not transition dynamics or anticipatory effects. Panel analysis with annual observations would illuminate adjustment processes, though obtaining historical timetables for multiple years presents data challenges. Event studies around specific infrastructure openings could identify causal effects more credibly than our descriptive comparison, though such designs require exogenous variation in timing or routing currently unavailable in the Spanish context.
+
+\paragraph{Representative Day Assumption.} Our temporal network models a "typical average day" assuming the observed timetable pattern repeats identically across all days. In reality, schedules vary systematically: reduced weekend service, seasonal adjustments (summer/winter timetables), and holiday suspensions create intra-annual heterogeneity we do not capture. This limitation affects absolute accessibility levels more than relative changes (our primary focus), as systematic day-type patterns likely persist across periods. Future work incorporating weekday/weekend differentiation and seasonal variation would refine temporal accessibility measurement, though such detail requires more granular timetable data typically unavailable for historical periods.
 
 \paragraph{Multimodal Interactions.} We focus on rail networks, treating other modes (air, road, bus) peripherally through short-distance auxiliary connections. Fuller multimodal accessibility analysis would better capture actual mobility options and competitive dynamics, particularly relevant for understanding modal substitution and system-wide transport policy impacts. Integration with
 
@@ -78,4 +80,5 @@ Four research directions promise particularly high returns:
 \textbf{Behavioral Heterogeneity.} Incorporating discrete choice models capturing preferences over multiple attributes (time, cost, frequency, reliability) would better represent traveler decision-making. Integration with activity-based models could link accessibility to participation in specific activities (work, shopping, leisure), connecting transport provision to welfare outcomes more directly.
 
 \textbf{Economic Integration.} Linking temporal network accessibility metrics to economic outcomes—employment, wages, land values, firm location—through structural econometric models would enable welfare evaluation and cost-benefit analysis. Such integration would demonstrate how improved accessibility measurement translates to better economic impact assessment.
+
 

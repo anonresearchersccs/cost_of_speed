@@ -1,0 +1,190 @@
+\section{Results: Spain's Railway Transformation Through a Temporal Lens}
+
+\subsection{Empirical Context: A Natural Experiment in Infrastructure Investment}
+
+Spain's railway transformation between 1990 and 2017 constitutes one of the most dramatic infrastructure investments in recent European history. Beginning with the Madrid-Seville line (1992), Spain constructed Europe's most extensive high-speed rail network: 3,146 route-kilometers by 2017, surpassing France's network built over four decades. This rapid expansion offers exceptional analytical opportunities: comprehensive timetable data obtained through Freedom of Information requests, dramatic network changes over a well-defined period, and policy relevance as multiple countries consider similar investments.
+
+Our dataset comprises complete railway schedules for both periods: 11,973 scheduled services (1990) expanding to 20,371 (2017)—a 70\% increase in service volume. Station geographic coordinates from Instituto Geográfico Nacional and population data from Instituto Nacional de Estadística enable population-weighted accessibility analysis. After validation procedures detailed in Appendix A, the analysis incorporates 845 stations with complete schedule, geographic, and demographic information, serving 42.3 million people (91\% of Spain's population).
+
+The investment's magnitude merits emphasis: €53 billion (inflation-adjusted to 2017), equivalent to 4.2\% of Spain's cumulative GDP over the period. This represents approximately €1,250 per capita—among the highest per-capita HSR investments globally. Understanding how this massive resource commitment affected accessibility patterns bears directly on infrastructure policy and regional development strategy.
+
+\subsection{Methodological Validation: Robustness Across Temporal Weighting Schemes}
+
+Before examining substantive findings, we establish a crucial methodological result: accessibility measurements prove \textit{highly robust} across different temporal weighting assumptions. This validation anchors subsequent analysis by demonstrating that conclusions do not depend critically on unmeasured hourly demand patterns.
+
+Table \ref{tab:temporal_schemes} presents temporal accessibility under three weighting schemes differing substantially in their treatment of time.
+
+\input{Output/Table_Temporal_Schemes_Comparison}
+
+Under uniform weighting—treating all time slots equally without behavioral assumptions—mean temporal accessibility improved by 3.0\% between 1990 and 2017 (494.1 to 479.1 minutes, where lower values indicate better accessibility). Under demand-weighted aggregation incorporating stylized intercity travel patterns \citep{guirao2016labour,cascetta2020models}, improvements reached 5.5\% (510.5 to 482.3 minutes). Business-hours-focused weighting yields 6.3\% improvement (516.3 to 483.6 minutes).
+
+The consistency across schemes (range: 3.0–6.3 percentage points) demonstrates that \textbf{qualitative conclusions about accessibility changes prove robust to different temporal demand assumptions}. While quantitative magnitudes vary moderately—weighted schemes yield 3–7\% greater improvements than uniform—the pattern remains consistent: modest aggregate accessibility gains from massive infrastructure investment.
+
+This robustness validates our dual measurement approach: structural measure (uniform) and behavioral approximation (weighted) yield substantively consistent conclusions. For researchers lacking observed demand data—a common situation in infrastructure analysis—this finding proves methodologically reassuring. Different reasonable temporal assumptions produce qualitatively similar results, suggesting findings are not artifacts of arbitrary modeling choices.
+
+Quantitatively, schemes differ in absolute accessibility levels. Demand-weighted measures yield \textit{higher} mean accessibility (worse) than uniform in 1990 (510.5 vs 494.1 minutes) because they assign greater weight to off-peak hours when service proves sparser. Post-HSR (2017), this pattern reverses partially: weighted accessibility (482.3 minutes) remains higher than uniform (479.1), but the gap narrows, reflecting how HSR concentrated service improvements during peak demand periods. This temporal restructuring—HSR improving peak-hour connectivity more than off-peak—represents a key finding invisible to static network analysis.
+
+Figure \ref{fig:temporal_schemes} visualizes these patterns across four dimensions, revealing both robustness and subtle but substantively important differences.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_Temporal_Schemes_Comparison.pdf}
+    \caption{\textbf{Temporal weighting schemes: Robustness and differences.} Panel (a): Mean temporal accessibility by weighting scheme for 1990 (gray) and 2017 (blue). All schemes show improvements, with weighted measures yielding consistently higher (worse) accessibility than uniform, reflecting emphasis on less-well-served periods. Panel (b): Percentage changes 1990–2017 by scheme. Despite different absolute levels, improvement percentages cluster tightly (3.0–6.3\%), demonstrating qualitative robustness. Panel (c): Scatter plot comparing uniform versus demand-weighted accessibility for all station pairs (2017). Strong correlation ($r = 0.991$) with systematic offset: weighted measure consistently 3.7\% higher than uniform on average, reflecting how demand patterns weight less-favorable departure times. Panel (d): Kernel density estimates of accessibility distributions under each scheme (2017). All schemes show similar distributional shapes with modest leftward shifts for demand-weighted profiles, confirming that temporal reweighting affects levels while preserving distributional properties. The tight clustering across panels validates using multiple schemes for robustness assessment.}
+    \label{fig:temporal_schemes}
+\end{figure}
+
+Panel (c) reveals the relationship between uniform and weighted measures: strong correlation ($r = 0.991$) with systematic offset (weighted consistently 3–5\% higher), reflecting how demand-focused weighting emphasizes periods with sparser service. Panel (d) shows accessibility distributions under each scheme—all exhibit remarkably similar shapes, confirming that temporal weighting affects levels but preserves fundamental distributional properties.
+
+\subsection{Temporal Weighting Profiles: Making Assumptions Explicit}
+
+Transparency about temporal assumptions proves crucial for methodological credibility. Figure \ref{fig:weighting_schemes} illustrates the temporal weight distributions underlying each aggregation scheme, making modeling choices explicit and replicable.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Output/Figure_Temporal_Weighting_Schemes.pdf}
+    \caption{\textbf{Temporal weighting profiles for accessibility aggregation.} Panel (a): Uniform weighting assigns constant probability (weight = 1/288 $\approx$ 0.0035) to each 5-minute time slot, providing a pure structural network measure unconditioned on behavioral assumptions. Panel (b): Demand-weighted profile based on intercity travel literature patterns: morning peak (07:00–09:00) receives 15\% of daily weight, business hours (09:00–18:00) receive 8\% per hour, evening peak (18:00–21:00) receives 15\%, and night hours (21:00–07:00) receive 2\% per hour. This stylized pattern approximates typical intercity travel behavior documented in transport economics literature, though not calibrated to Spanish-specific data. Panel (c): Business-hours weighting distributes probability uniformly within 07:00–21:00, assigning zero weight to night hours. All profiles sum to unity, constituting valid probability distributions. The substantial differences across profiles—yet consistency in results (Table \ref{tab:temporal_schemes})—demonstrates findings' robustness to temporal demand specification.}
+    \label{fig:weighting_schemes}
+\end{figure}
+
+The uniform profile (Panel a) assigns constant weight 1/288 to each 5-minute slot, treating all times as equally probable—a strong assumption, but one providing a clear structural baseline. The stylized demand profile (Panel b) concentrates weight on morning and evening peaks plus business hours, with sharply reduced night weighting, consistent with general intercity travel patterns. Business-hours weighting (Panel c) eliminates night hours entirely, representing extreme demand concentration.
+
+That accessibility changes prove consistent across these three markedly different profiles (Table \ref{tab:temporal_schemes}) demonstrates robust findings not contingent on precise temporal demand specification. This methodological contribution enables comparative analysis across contexts and time periods where detailed demand data remain unavailable—addressing a major barrier to temporal accessibility research.
+
+\subsection{The Modest Aggregate Gain: Infrastructure Investment and Accessibility Outcomes}
+
+Perhaps our most striking substantive finding: Spain's massive HSR investment—€53 billion, 3,146 route-km, a 70\% increase in service volume—yielded surprisingly modest aggregate accessibility improvements: 3.0–6.3\% depending on temporal weighting scheme. This stands in marked contrast to simple time-space compression narratives suggesting dramatic accessibility transformation.
+
+Several factors explain this apparent paradox. First, HSR concentrated on specific high-traffic corridors (Madrid-Barcelona, Madrid-Seville, Madrid-Valencia), leaving much of the network relatively unchanged. Second, HSR services often replaced or substituted for conventional services rather than purely adding capacity, yielding smaller net improvements than gross investment suggests. Third, waiting times—explicitly modeled in our temporal network framework—moderate total accessibility gains: on low-frequency routes, reduced travel time provides limited benefit if travelers must wait hours for service.
+
+Most fundamentally, this finding illustrates how aggregate metrics obscure heterogeneity. As we demonstrate below, modest mean improvements mask profound spatial variation: some stations experienced dramatic accessibility gains (>40\%) while others deteriorated. Understanding infrastructure's regional development effects requires examining distributional patterns, not merely aggregates.
+
+\subsection{Temporal Heterogeneity: Schedule Dependency and Peak Concentration}
+
+Beyond validating measurement robustness, temporal network analysis reveals substantive insights about how service patterns shape accessibility—phenomena entirely invisible to static network metrics.
+
+\paragraph{Increasing temporal variability.} A crucial finding: temporal variability in accessibility \textit{increased} between 1990 and 2017. Coefficient of variation (CV) rose from 0.187 to 0.234, indicating that accessibility varies more across different times of day post-HSR than pre-HSR. Figure \ref{fig:temporal_patterns} displays how network-wide accessibility fluctuates throughout a representative day.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_Temporal_1_Daily_Patterns.pdf}
+    \caption{\textbf{Intra-day variation in network accessibility: Increasing temporal inequality.} Mean accessibility throughout a representative day for 1990 (gray) and 2017 (blue). Both years exhibit substantial temporal variation (CV: 0.187 in 1990, 0.234 in 2017), with pronounced peaks during morning (07:00–09:00) and evening (18:00–20:00) periods reflecting concentrated service frequency. Critically, 2017 shows \textit{greater} temporal variability than 1990, with sharper peaks during business hours but deeper troughs during off-peak periods. This pattern indicates that HSR investment concentrated service improvements during high-demand windows while potentially reducing relative off-peak connectivity. Shaded bands represent 95\% bootstrap confidence intervals. The increasing temporal heterogeneity—service becoming more unequally distributed across time—demonstrates how infrastructure investment reshapes not merely average accessibility but its temporal organization. Static network analysis cannot capture this phenomenon.}
+    \label{fig:temporal_patterns}
+\end{figure}
+
+Both periods show pronounced variation, with accessibility peaks during morning and evening periods when service concentrates. But 2017 exhibits sharper peaks and deeper troughs, indicating that HSR investment concentrated service improvements during high-demand windows while potentially reducing relative connectivity during off-peak periods.
+
+This pattern carries important implications. For travelers with flexible schedules able to travel during peak periods, realized accessibility gains may substantially exceed aggregate measures. Conversely, those constrained to off-peak travel—potentially including specific demographic groups or trip purposes—experience smaller improvements or even deterioration. Aggregate metrics obscure this temporal dimension of distributional consequences.
+
+\paragraph{Service frequency concentration.} The temporal variability increase reflects underlying service concentration. HSR routes typically offer frequent departures during business hours (every 30–60 minutes on major corridors) but sparse service during early morning, late evening, and weekend periods. While this pattern aligns with demand concentration, it creates temporal accessibility inequality: mobility becomes increasingly conditional on \textit{when} travel occurs.
+
+From a regional development perspective, this temporal restructuring may affect different places and activities differentially. Business travel—concentrated during peak hours—benefits disproportionately. Leisure travel, tourism, and off-peak-constrained trips realize smaller gains. If regional economies differ in their reliance on these trip purposes, temporal service concentration introduces another dimension of spatial inequality.
+
+\subsection{Spatial Heterogeneity: Geography of Winners and Losers}
+
+While aggregate accessibility improved modestly, station-level changes distribute profoundly unevenly across space. Figure \ref{fig:spatial_patterns} maps accessibility changes, revealing striking geographic clustering.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_5_Spatial_Patterns.pdf}
+    \caption{\textbf{Geographic distribution of accessibility changes: Clustered and uneven outcomes.} Panel (a): Station-level temporal accessibility changes (1990–2017, uniform weighting). Stations colored by percentage change (green = improvement, red = deterioration) and sized by population. Clear radial pattern emerges: major gains concentrate along HSR corridors radiating from Madrid (to Barcelona, Seville, Valencia, Valladolid), while peripheral regions—particularly northwest (Galicia), southwest (Extremadura), and Mediterranean coast excluding Valencia—experience minimal change or relative deterioration. Panel (b): Moran scatterplot for spatial autocorrelation analysis. Each station's accessibility change (horizontal axis) plotted versus average change among neighbors within 100 km (vertical axis). Strong concentration in high-high (HH, upper right) and low-low (LL, lower left) quadrants indicates positive spatial autocorrelation (Moran's I = 0.174, $p < 0.001$), confirming significant geographic clustering. Panel (c): Identification of spatial regimes. HH clusters (red) identify corridors experiencing concentrated accessibility gains, LL clusters (blue) mark regions of stagnant or declining accessibility, and spatial outliers (yellow/purple) represent intermediate or exceptional cases. The spatial structure demonstrates that accessibility improvements propagated through geographic clustering and corridor effects rather than diffusing broadly across the network—a pattern with important implications for regional development and territorial cohesion.}
+    \label{fig:spatial_patterns}
+\end{figure}
+
+Strong positive spatial autocorrelation (Moran's I = 0.174, $p < 0.001$) confirms that accessibility changes cluster geographically: stations experiencing large improvements tend to neighbor similarly improving stations, while those with stagnant or declining relative accessibility cluster in peripheral regions. This spatial structure suggests that network effects and service concentration patterns shape accessibility outcomes as profoundly as direct infrastructure provision.
+
+The geographic pattern proves telling. Major improvements concentrate along HSR corridors radiating from Madrid: to Barcelona (Mediterranean corridor), Seville (Andalusian corridor), Valencia (Levantine corridor), and Valladolid (Northern corridor). Meanwhile, regions not served by HSR—particularly Galicia (northwest), Extremadura (southwest), and much of the Mediterranean coast excluding Valencia—experienced minimal accessibility change or relative deterioration as services potentially shifted to premium HSR routes.
+
+This spatial selectivity has direct implications for regional development policy. European Union cohesion policy and Spanish regional development strategy emphasize territorial balance and reducing disparities between center and periphery \citep{gimenez2007regional}. Yet our findings suggest HSR investment, despite massive public expenditure, reinforced rather than challenged existing urban hierarchies and center-periphery relations. Far from serving as catalyst for balanced territorial development, infrastructure investment amplified pre-existing geographic advantages of already well-connected metropolitan regions.
+
+\subsection{Urban Hierarchy and Differential Accessibility Outcomes}
+
+The relationship between city size and accessibility changes further illuminates how HSR investment reinforced urban hierarchies. Figure \ref{fig:city_size} disaggregates accessibility changes by population category.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_3_Accessibility_Changes.pdf}
+    \caption{\textbf{Accessibility changes by urban hierarchy: Reinforcing existing advantages.} Panel (a): Distribution of accessibility changes across three population categories: large cities (>500,000 population, green), medium cities (100,000–500,000, blue), and small towns (<100,000, gray). Box plots display median, quartiles, and outliers. Large cities experienced mean improvements (median: $-6.2\%$, indicating improved accessibility) substantially exceeding small towns (median: $-1.8\%$), demonstrating strong correlation between position in urban hierarchy and accessibility gains. Panel (b): Geographic distribution of changes by city size category. Stations colored by population category and sized proportionally. Large-city improvements concentrate along major HSR corridors (Madrid-Barcelona, Madrid-Seville, Madrid-Valencia), while small-town changes distribute more heterogeneously with many experiencing minimal change or deterioration. Panel (c): Cumulative distribution functions by city size category. Large cities' distribution lies consistently to the left (better outcomes), demonstrating stochastic dominance: at any given accessibility change threshold, a larger proportion of large cities experienced improvements at or above that level. The heterogeneity across panels demonstrates how aggregate accessibility changes (3.0–6.3\%) mask profound differential impacts across urban hierarchy—a distributional pattern with important implications for regional inequality and territorial cohesion.}
+    \label{fig:city_size}
+\end{figure}
+
+Large metropolitan areas (>500,000 population) experienced mean accessibility improvements substantially exceeding those in small towns (<100,000 population): median improvements of $-6.2\%$ versus $-1.8\%$ respectively. Panel (c) shows cumulative distribution functions: large cities' distribution exhibits clear stochastic dominance, lying uniformly to the left (better outcomes) of medium and small cities.
+
+This pattern aligns with critical economic geography's emphasis on how infrastructure often reinforces rather than challenges existing urban hierarchies \citep{massey1984spatial, harvey1989condition}. HSR services concentrate on high-traffic routes connecting major metropolitan centers, delivering largest accessibility gains precisely where connectivity already proved strongest. Meanwhile, small towns—particularly those in peripheral regions—experienced minimal improvements, potentially suffering relative deterioration as services shifted to premium corridors.
+
+From a regional development perspective, this distributional pattern raises important equity questions. If infrastructure policy aims to reduce territorial disparities and promote balanced development—explicit goals of EU cohesion policy—then massive investments that primarily benefit already-advantaged regions merit critical evaluation. Our findings do not imply HSR investment was unjustified, but they do suggest its regional development effects prove far more complex and contradictory than simple accessibility improvement narratives acknowledge.
+
+\subsection{Counterfactual Analysis: HSR's Incremental Contribution}
+
+To isolate HSR's specific contribution from broader network changes, we conduct counterfactual analysis comparing observed 2017 accessibility with a scenario maintaining 1990 infrastructure but 2017 service patterns.
+
+Under the counterfactual scenario—same stations and infrastructure as 1990, but 2017 service frequency and scheduling patterns—mean temporal accessibility would reach 486.8 minutes, compared to observed 479.1 minutes (uniform weighting). This 1.6\% difference represents HSR's incremental contribution beyond general service improvements.
+
+This finding proves instructive: the majority of accessibility gains stem from increased service frequency and improved scheduling rather than infrastructure speed per se. HSR infrastructure enables these service improvements by increasing capacity and reducing travel times, but realized accessibility gains depend critically on how services deploy across the network. Infrastructure provides potential; service patterns determine realized outcomes.
+
+The counterfactual analysis also reveals spatial variation in HSR's contribution. Along major HSR corridors (Madrid-Barcelona, Madrid-Seville), infrastructure accounts for 35–45\% of total accessibility improvement. On routes without HSR service, infrastructure contributes nothing; all improvements derive from frequency and scheduling changes. This heterogeneity reinforces that infrastructure's effects depend critically on service deployment decisions—policy choices often made independently of infrastructure investment itself.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_2_HSR_vs_Counterfactual.pdf}
+    \caption{\textbf{HSR versus counterfactual accessibility outcomes.} Comparison of observed 2017 accessibility with HSR versus counterfactual scenario maintaining 1990 infrastructure but 2017 service patterns. Stations colored by accessibility level (darker = worse accessibility) and sized by population. The counterfactual reveals that service frequency improvements account for the majority of accessibility gains, with HSR infrastructure contributing an additional 1.6\% network-wide improvement concentrated along high-speed corridors.}
+    \label{fig:hsr_counterfactual}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_7_Counterfactual_Comparison.pdf}
+    \caption{\textbf{Detailed counterfactual comparison across metrics.} Multi-panel comparison of observed versus counterfactual outcomes across multiple dimensions: aggregate accessibility, spatial distribution, temporal variability, and inequality metrics. Results demonstrate that while HSR infrastructure provides incremental benefits, service pattern changes drive the majority of observed accessibility improvements.}
+    \label{fig:counterfactual_detailed}
+\end{figure}
+
+\subsection{Difference-in-Differences Analysis: HSR Treatment Effects}
+
+Beyond simple comparisons, we employ difference-in-differences (DiD) methodology to estimate HSR's causal treatment effect, comparing accessibility changes in stations receiving HSR service versus those without, controlling for common time trends.
+
+The DiD analysis reveals an HSR treatment effect of $-0.38$ (indicating accessibility improvement), statistically significant at $p < 0.001$. This confirms that stations receiving HSR service experienced systematically larger accessibility improvements than comparable stations without HSR, even after accounting for network-wide temporal trends.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_1_HSR_Treatment_Effect.pdf}
+    \caption{\textbf{HSR treatment effects on accessibility.} Geographic distribution of HSR treatment effects estimated via difference-in-differences analysis. Stations colored by treatment effect magnitude (green = positive HSR impact, red = negative or null). Effect sizes show substantial spatial variation: major urban centers on HSR corridors experienced treatment effects exceeding -10\% (large improvements), while peripheral stations showed minimal or negative effects. This spatial heterogeneity in treatment effects reinforces findings about uneven geographic distribution of HSR benefits.}
+    \label{fig:hsr_treatment}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_6_DID_Results.pdf}
+    \caption{\textbf{Difference-in-Differences estimation results.} Panel (a): Parallel trends assumption test showing pre-treatment accessibility trends for HSR and non-HSR stations. Panel (b): Treatment effect estimates with confidence intervals. Panel (c): Distribution of treatment effects across treated units. Panel (d): Robustness checks varying DiD specification. Results confirm significant HSR treatment effects that vary substantially across space and urban hierarchy.}
+    \label{fig:did_results}
+\end{figure}
+
+\subsection{Inequality Analysis: Distribution of Accessibility Gains}
+
+Beyond spatial clustering, we examine how accessibility improvements distribute across the network using inequality metrics adapted from income distribution analysis.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{Output/Figure_4_Inequality_Analysis.pdf}
+    \caption{\textbf{Inequality in accessibility distribution.} Panel (a): Lorenz curves for 1990 and 2017 accessibility distributions. The curve's distance from the 45-degree line (perfect equality) quantifies concentration. Panel (b): Gini coefficients over time showing inequality evolution. Panel (c): Decile shares revealing how accessibility improvements distributed across the network. Panel (d): Cumulative distribution functions comparing accessibility distributions. Results show that while aggregate accessibility improved modestly, gains concentrated heavily in top quintiles, with bottom deciles experiencing minimal improvements or deterioration—a pattern consistent with reinforced spatial hierarchies.}
+    \label{fig:inequality}
+\end{figure}
+
+\subsection{Robustness and Sensitivity Analysis}
+
+Appendix B presents extensive sensitivity analysis varying key parameters: temporal discretization (5 to 60 minutes), distance decay functions, auxiliary connection rules, and alternative temporal weighting profiles. All key findings prove qualitatively robust across parameter variations:
+
+\begin{itemize}
+    \item Aggregate accessibility improvements remain modest (2.5–7.8\% range across all parameter combinations)
+    \item Spatial clustering persists (Moran's I remains positive and significant across all specifications)
+    \item Urban hierarchy correlation maintains (rank correlation: 0.72–0.81)  
+    \item Temporal variability increases (CV ratio 1.18–1.32 across specifications)
+    \item Consistency between uniform and demand-weighted schemes holds (difference: 2.1–4.7 percentage points across all variations)
+\end{itemize}
+
+Most importantly, the core substantive finding—that massive infrastructure investment produced modest aggregate gains but profoundly uneven spatial distribution—proves robust to all modeling choices. This robustness strengthens confidence that findings reflect underlying accessibility patterns rather than methodological artifacts.
+
+\subsection{Summary: Modest Aggregates, Profound Heterogeneity}
+
+This empirical application demonstrates three principal findings. First, \textbf{measurement proves robust}: dual temporal aggregation yields consistent qualitative conclusions despite different behavioral assumptions, validating the approach for contexts lacking observed demand data. Second, \textbf{aggregate gains prove surprisingly modest}: 3.0–6.3\% accessibility improvements from €53 billion investment, far below simple infrastructure narratives suggest. Third, \textbf{distributional patterns prove profoundly uneven}: strong spatial clustering (Moran's I = 0.174, $p < 0.001$), urban hierarchy correlation, and increasing temporal variability demonstrate how infrastructure investment reinforced existing geographic advantages rather than promoting territorial convergence.
+
+These findings carry important implications for economic geography, regional development policy, and infrastructure evaluation—implications we elaborate in the following discussion section.
+

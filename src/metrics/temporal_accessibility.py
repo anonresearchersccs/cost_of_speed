@@ -80,15 +80,18 @@ def create_stylized_demand_weights(
     """
     Create stylized demand weights based on typical intercity travel patterns.
     
-    Based on literature on intercity travel behavior (Wardman 2004, 
-    Givoni & Banister 2006, Albalate & Bel 2012), we model typical demand:
+    We assign relative hourly weights reflecting general regularities in 
+    intercity travel: business-hour concentration, morning/evening peaks,
+    and substantially reduced night demand:
+
+    - Morning peak (07:00-09:00): 7.5% weight per hour
+    - Business hours (09:00-18:00): 8% weight per hour
+    - Evening peak (18:00-21:00): 5% weight per hour
+    - Night/off-peak (21:00-07:00): 2% weight per hour
     
-    - Morning peak (07:00-09:00): 15% of daily demand
-    - Business hours (09:00-18:00): 8% per hour
-    - Evening peak (18:00-21:00): 15% of daily demand  
-    - Night/off-peak (21:00-07:00): 2% of daily demand
-    
-    This is a stylized profile, not calibrated to specific Spanish data.
+    After normalization: business hours ~59%, morning peak ~12%, 
+    evening peak ~12%, night ~16%. This is a stylized profile, 
+    not calibrated to specific Spanish hourly demand data.
     
     Parameters
     ----------
@@ -112,30 +115,31 @@ def create_stylized_demand_weights(
     # Calculate slots per hour
     slots_per_hour = 60 // slot_duration_min
     
-    # Helper function to set weights for time range
+    # Helper function to set weights for time range (uniform within hour slots)
     def set_time_range_weight(start_hour, end_hour, weight_per_hour):
         start_slot = (start_hour * 60) // slot_duration_min
         end_slot = (end_hour * 60) // slot_duration_min
         n_hours = end_hour - start_hour
-        weight_per_slot = (weight_per_hour * n_hours) / (end_slot - start_slot)
-        weights[start_slot:end_slot] = weight_per_slot
+        
+        # Handle case where start and end are in same slot (low temporal resolution)
+        if end_slot <= start_slot:
+            # Distribute weight to the slot containing this time range
+            if start_slot < n_slots:
+                weights[start_slot] += weight_per_hour * n_hours
+        else:
+            weight_per_slot = (weight_per_hour * n_hours) / (end_slot - start_slot)
+            weights[start_slot:end_slot] = weight_per_slot
     
     # Morning peak: 07:00-09:00 (15% total, ~7.5% per hour)
     set_time_range_weight(7, 9, 0.075)
-    
-    # Morning business: 09:00-12:00 (8% per hour)
-    set_time_range_weight(9, 12, 0.08)
-    
-    # Midday: 12:00-15:00 (5% per hour - lower demand)
-    set_time_range_weight(12, 15, 0.05)
-    
-    # Afternoon: 15:00-18:00 (10% per hour)
-    set_time_range_weight(15, 18, 0.10)
-    
+
+    # Business hours: 09:00-18:00 (8% per hour)
+    set_time_range_weight(9, 18, 0.08)
+
     # Evening peak: 18:00-21:00 (15% total, ~5% per hour)
     set_time_range_weight(18, 21, 0.05)
-    
-    # Night/early morning: 21:00-07:00 (2% per hour)
+
+    # Night/early morning: 21:00-07:00 (2% per hour, totals 20%)
     # 21:00-24:00
     set_time_range_weight(21, 24, 0.02)
     # 00:00-07:00
@@ -145,9 +149,9 @@ def create_stylized_demand_weights(
     weights = weights / weights.sum()
     
     description = (
-        "Stylized intercity demand profile based on literature: "
-        "morning peak (7-9h: 15%), business hours (9-18h: 8%/h), "
-        "evening peak (18-21h: 15%), night (21-7h: 2%/h)"
+        "Stylized intercity demand profile: relative weights per hour "
+        "(morning 7.5%, business 8%, evening 5%, night 2%) normalized to sum=1. "
+        "After normalization: business hours ~59%, morning ~12%, evening ~12%, night ~16%."
     )
     
     return TemporalWeights(
@@ -487,4 +491,5 @@ if __name__ == "__main__":
     print("\nPopulation-weighted aggregate:")
     for scheme_name, value in aggregates.items():
         print(f"  {scheme_name}: {value:.2f}")
+
 

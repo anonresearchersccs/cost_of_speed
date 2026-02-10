@@ -38,7 +38,7 @@ Figure \ref{fig:weighting_schemes} illustrates the temporal weight distributions
     \label{fig:weighting_schemes}
 \end{figure}
 
-The uniform profile (Panel a) assigns constant weight 1/288 to each 5-minute slot. The stylized demand profile (Panel b) concentrates weight on morning and evening peaks plus business hours, with sharply reduced night weighting—consistent with observed intercity travel patterns \citep{wardman2004review}. Business-hours weighting (Panel c) eliminates night hours entirely, representing extreme demand concentration.
+The uniform profile (Panel a) assigns constant weight 1/288 to each 5-minute slot. The stylized demand profile (Panel b) concentrates weight on morning and evening peaks plus business hours, with sharply reduced night weighting—consistent with general intercity travel patterns. Business-hours weighting (Panel c) eliminates night hours entirely, representing extreme demand concentration.
 
 That accessibility changes prove consistent across these three quite different profiles (Table \ref{tab:temporal_schemes}) demonstrates robust findings: results do not hinge on precise temporal demand specification.
 
@@ -70,7 +70,7 @@ While aggregate metrics show 15\% improvement, station-level changes distribute 
     \label{fig:spatial_patterns}
 \end{figure}
 
-Strong positive spatial autocorrelation (Moran's I = 0.637, $p < 0.001$) confirms that accessibility changes cluster geographically: stations experiencing large improvements tend to neighbor similarly improving stations, while those with stagnant or declining accessibility cluster in peripheral regions. This spatial structure suggests that network effects and service concentration patterns shape accessibility outcomes as much as direct infrastructure provision.
+Strong positive spatial autocorrelation (Moran's I = 0.174, $p < 0.001$) confirms that accessibility changes cluster geographically: stations experiencing large improvements tend to neighbor similarly improving stations, while those with stagnant or declining accessibility cluster in peripheral regions. This spatial structure suggests that network effects and service concentration patterns shape accessibility outcomes as much as direct infrastructure provision.
 
 \subsection{Heterogeneity by City Size}
 
@@ -88,4 +88,5 @@ While our primary focus is methodological—demonstrating the temporal network f
 \subsection{Sensitivity and Robustness}
 
 Appendix B presents extensive sensitivity analysis varying key parameters: temporal discretization (5 to 60 minutes), distance decay $\beta$ (1.0 to 2.5), auxiliary connection parameters, and alternative temporal weighting profiles. Results prove qualitatively robust across all variations (maximum deviation: 8.3\% for aggregate accessibility at extreme $\beta$ values), confirming that findings do not depend critically on specific parameter choices. Most importantly, the consistency between uniform and demand-weighted temporal aggregation (Table \ref{tab:temporal_schemes}) holds across all robustness checks.
+
 

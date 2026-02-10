@@ -1,0 +1,153 @@
+\begin{thebibliography}{}
+
+\bibitem[\protect\citeauthoryear{Albalate and Bel}{Albalate and
+  Bel}{2012}]{albalate2012high}
+Albalate, D. and G.~Bel (2012).
+\newblock High-speed rail: lessons for policy makers from experiences abroad.
+\newblock {\em Public Administration Review\/}~{\em 72\/}(3), 336--349.
+
+\bibitem[\protect\citeauthoryear{Berche, Von~Ferber, Holovatch, and
+  Holovatch}{Berche et~al.}{2010}]{berche2010resilience}
+Berche, B., C.~Von~Ferber, T.~Holovatch, and Y.~Holovatch (2010).
+\newblock Resilience of public transport networks against attacks.
+\newblock {\em The European Physical Journal B\/}~{\em 71\/}(1), 125--137.
+
+\bibitem[\protect\citeauthoryear{Conway, Byrd, and Van~Eggermond}{Conway
+  et~al.}{2018}]{conway2018getting}
+Conway, M.~W., A.~Byrd, and M.~Van~Eggermond (2018).
+\newblock Getting charlie off the mta: a multiobjective optimization method to
+  account for cost constraints in public transit accessibility metrics.
+\newblock {\em International Journal of Geographical Information
+  Science\/}~{\em 32\/}(9), 1759--1787.
+
+\bibitem[\protect\citeauthoryear{Fotheringham and O'Kelly}{Fotheringham and
+  O'Kelly}{1989}]{fotheringham1989spatial}
+Fotheringham, A.~S. and M.~E. O'Kelly (1989).
+\newblock {\em Spatial interaction models: formulations and applications},
+  Volume~1.
+\newblock Kluwer Academic Publishers.
+
+\bibitem[\protect\citeauthoryear{Geurs and Van~Wee}{Geurs and
+  Van~Wee}{2004}]{geurs2004accessibility}
+Geurs, K.~T. and B.~Van~Wee (2004).
+\newblock Accessibility evaluation of land-use and transport strategies: review
+  and research directions.
+\newblock {\em Journal of Transport geography\/}~{\em 12\/}(2), 127--140.
+
+\bibitem[\protect\citeauthoryear{Gini}{Gini}{1912}]{gini1912variability}
+Gini, C. (1912).
+\newblock Variabilit{\`a} e mutabilit{\`a}.
+\newblock {\em Reprinted in Memorie di metodologica statistica\/}.
+
+\bibitem[\protect\citeauthoryear{Givoni and Banister}{Givoni and
+  Banister}{2006}]{givoni2006airline}
+Givoni, M. and D.~Banister (2006).
+\newblock Airline and railway integration.
+\newblock {\em Transport Policy\/}~{\em 13\/}(5), 386--397.
+
+\bibitem[\protect\citeauthoryear{Hagberg, Swart, and S~Chult}{Hagberg
+  et~al.}{2008}]{hagberg2008exploring}
+Hagberg, A., P.~Swart, and D.~S~Chult (2008).
+\newblock Exploring network structure, dynamics, and function using networkx.
+\newblock In {\em Proceedings of the 7th Python in Science Conference}, Volume
+  836, pp.\  11--15. Pasadena, CA USA.
+
+\bibitem[\protect\citeauthoryear{Hansen}{Hansen}{1959}]{hansen1959accessibility}
+Hansen, W.~G. (1959).
+\newblock How accessibility shapes land use.
+\newblock {\em Journal of the American Institute of planners\/}~{\em 25\/}(2),
+  73--76.
+
+\bibitem[\protect\citeauthoryear{Harris, Millman, Van Der~Walt, et~al.}{Harris
+  et~al.}{2020}]{harris2020array}
+Harris, C.~R., K.~J. Millman, S.~J. Van Der~Walt, et~al. (2020).
+\newblock Array programming with numpy.
+\newblock {\em Nature\/}~{\em 585\/}(7825), 357--362.
+
+\bibitem[\protect\citeauthoryear{Holme}{Holme}{2015}]{holme2015modern}
+Holme, P. (2015).
+\newblock Modern temporal network theory: a colloquium.
+\newblock {\em The European Physical Journal B\/}~{\em 88\/}(9), 1--30.
+
+\bibitem[\protect\citeauthoryear{Holme and Saram{\"a}ki}{Holme and
+  Saram{\"a}ki}{2012}]{holme2012temporal}
+Holme, P. and J.~Saram{\"a}ki (2012).
+\newblock Temporal networks.
+\newblock {\em Physics reports\/}~{\em 519\/}(3), 97--125.
+
+\bibitem[\protect\citeauthoryear{Kelsey, Van~den Bossche, Fleischmann,
+  et~al.}{Kelsey et~al.}{2020}]{kelsey2020geopandas}
+Kelsey, J., J.~Van~den Bossche, M.~Fleischmann, et~al. (2020).
+\newblock geopandas/geopandas: v0. 8.1.
+
+\bibitem[\protect\citeauthoryear{Kwan}{Kwan}{1998}]{kwan1998space}
+Kwan, M.-P. (1998).
+\newblock Space-time and integral measures of individual accessibility: a
+  comparative analysis using a point-based framework.
+\newblock {\em Geographical analysis\/}~{\em 30\/}(3), 191--216.
+
+\bibitem[\protect\citeauthoryear{Levinson}{Levinson}{2013}]{levinson2013value}
+Levinson, D.~M. (2013).
+\newblock The value of advanced traveler information systems for route choice.
+\newblock {\em Transportation Research Part C: Emerging Technologies\/}~{\em
+  27}, 36--49.
+
+\bibitem[\protect\citeauthoryear{Levinson and Wu}{Levinson and
+  Wu}{2020}]{levinson2020towards}
+Levinson, D.~M. and H.~Wu (2020).
+\newblock Towards a general theory of access.
+\newblock {\em Journal of Transport and Land Use\/}~{\em 13\/}(1), 129--158.
+
+\bibitem[\protect\citeauthoryear{Miller}{Miller}{2005}]{miller2005place}
+Miller, H.~J. (2005).
+\newblock Place-based versus people-based accessibility.
+\newblock {\em Access to destinations\/}~{\em 1}, 63--89.
+
+\bibitem[\protect\citeauthoryear{Monz{\'o}n, Ortega, and L{\'o}pez}{Monz{\'o}n
+  et~al.}{2013}]{monzon2013efficiency}
+Monz{\'o}n, A., E.~Ortega, and E.~L{\'o}pez (2013).
+\newblock Efficiency and spatial equity impacts of high-speed rail extensions
+  in urban areas.
+\newblock {\em Cities\/}~{\em 30}, 18--30.
+
+\bibitem[\protect\citeauthoryear{Moran}{Moran}{1950}]{moran1950notes}
+Moran, P.~A. (1950).
+\newblock Notes on continuous stochastic phenomena.
+\newblock {\em Biometrika\/}~{\em 37\/}(1/2), 17--23.
+
+\bibitem[\protect\citeauthoryear{P{\'a}ez, Scott, and Morency}{P{\'a}ez
+  et~al.}{2012}]{paez2012measuring}
+P{\'a}ez, A., D.~M. Scott, and C.~Morency (2012).
+\newblock Measuring accessibility: positive and normative implementations of
+  various accessibility indicators.
+\newblock {\em Journal of Transport Geography\/}~{\em 25}, 141--153.
+
+\bibitem[\protect\citeauthoryear{Salonen and Toivonen}{Salonen and
+  Toivonen}{2013}]{salonen2013modelling}
+Salonen, M. and T.~Toivonen (2013).
+\newblock Modelling travel time in urban networks: comparable measures for
+  private car and public transport.
+\newblock {\em Journal of Transport Geography\/}~{\em 31}, 143--153.
+
+\bibitem[\protect\citeauthoryear{Small}{Small}{2012}]{small2012valuation}
+Small, K.~A. (2012).
+\newblock Valuation of travel time.
+\newblock {\em Economics of transportation\/}~{\em 1\/}(1-2), 2--14.
+
+\bibitem[\protect\citeauthoryear{Virtanen, Gommers, Oliphant, et~al.}{Virtanen
+  et~al.}{2020}]{virtanen2020scipy}
+Virtanen, P., R.~Gommers, T.~E. Oliphant, et~al. (2020).
+\newblock Scipy 1.0: fundamental algorithms for scientific computing in python.
+\newblock {\em Nature methods\/}~{\em 17\/}(3), 261--272.
+
+\bibitem[\protect\citeauthoryear{Wardman}{Wardman}{2004}]{wardman2004review}
+Wardman, M. (2004).
+\newblock Public transport values of time.
+\newblock {\em Transport policy\/}~{\em 11\/}(4), 363--377.
+
+\bibitem[\protect\citeauthoryear{Wilson}{Wilson}{1971}]{wilson1971family}
+Wilson, A.~G. (1971).
+\newblock A family of spatial interaction models, and associated developments.
+\newblock {\em Environment and Planning A\/}~{\em 3\/}(1), 1--32.
+
+\end{thebibliography}
