@@ -93,3 +93,5 @@ Cost_of_Speed-2_BACKUP_BEFORE_TRANSLATION.ipynb
 *.toc
 *.synctex.gz
 
+# Cleanup folder
+to_delete/
