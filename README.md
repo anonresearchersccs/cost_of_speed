@@ -155,5 +155,5 @@ This project is licensed under the **MIT License** - see the `LICENSE` file for 
 
 ---
 
-**Authors**: Federico Pablo-Martí, Leopoldo Albarrán, Juan Luis Santos
-**Contact**: [federico.pablo@uah.es]
+**Authors**: XXX
+**Contact**: XXX
