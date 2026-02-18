@@ -141,12 +141,12 @@ Key results generated in the `Output/` directory include:
 If you use this code or data, please cite the paper:
 
 ```bibtex
-@article{pablo-marti2025hidden,
+@article{xxx,
   title={The Hidden Costs of Speed: Measuring Temporal Accessibility in High-Speed Rail Networks},
-  author={Pablo-Martí, Federico and Albarrán, Leopoldo and Santos, Juan Luis},
-  journal={Economic Geography},
-  year={2025},
-  note={Under review}
+  author={XXX},
+  journal={XXX},
+  year={2026},
+  note={XXX}
 }
 ```
 
@@ -156,5 +156,5 @@ This project is licensed under the **MIT License** - see the `LICENSE` file for 
 
 ---
 
-**Authors**: Federico Pablo-Martí, Leopoldo Albarrán, Juan Luis Santos  
-**Contact**: [federico.pablo@uah.es]
+**Authors**: xxx
+**Contact**: xxx
